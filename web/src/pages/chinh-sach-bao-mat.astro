@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+
+const UPDATED = '01/12/2026';
+const zaloUrl = import.meta.env.PUBLIC_ZALO_URL as string | undefined;
+---
+
+<Base
+  title="Chính sách quyền riêng tư"
+  description="Chính sách quyền riêng tư của ứng dụng Ôn thi GPLX trên Android, iOS và trang ontaplaixe.com: dữ liệu nào được lưu, lưu ở đâu và cách xoá."
+  trail={[{ name: 'Chính sách quyền riêng tư', path: '/chinh-sach-bao-mat' }]}
+>
+  <article class="container-page max-w-3xl py-8 leading-7 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_li]:ml-5 [&_li]:list-disc [&_p]:mt-3 [&_ul]:mt-3">
+    <h1 class="text-2xl font-bold sm:text-3xl">Chính sách quyền riêng tư</h1>
+    <p class="text-sm text-muted">Cập nhật ngày {UPDATED}</p>
+
+    <p>
+      Chính sách này áp dụng cho ứng dụng <strong>Ôn thi GPLX</strong> trên Android, iOS (mã gói
+      <code>com.sammy2309.gplx</code>) và trang web ontaplaixe.com. Ôn thi GPLX là ứng dụng ôn tập cá nhân, không thuộc và
+      không đại diện cho bất kỳ cơ quan nhà nước nào.
+    </p>
+
+    <h2>Ứng dụng trên điện thoại</h2>
+    <ul>
+      <li>Không cần tạo tài khoản hay đăng nhập.</li>
+      <li>
+        Không thu thập, không gửi đi và không chia sẻ dữ liệu cá nhân nào. Ứng dụng không có quảng cáo và không dùng công cụ
+        phân tích.
+      </li>
+      <li>
+        Hạng bằng đã chọn, câu làm sai, điểm thi và bài thi đang làm dở chỉ được lưu trên chính điện thoại của bạn để bạn
+        học tiếp lần sau.
+      </li>
+      <li>Ứng dụng không xin quyền truy cập danh bạ, vị trí, máy ảnh, micro hay tệp tin.</li>
+      <li>Khi bạn bấm vào liên kết nguồn tham khảo, trang đó mở trong trình duyệt và tuân theo chính sách của trang đó.</li>
+    </ul>
+
+    <h2>Trang web ontaplaixe.com</h2>
+    <ul>
+      <li>Tiến độ học được lưu trong bộ nhớ trình duyệt (localStorage) trên máy của bạn.</li>
+      <li>
+        Trang dùng Google Analytics để đếm lượt xem trang, giúp cải thiện nội dung. Google có thể dùng cookie cho việc này
+        theo chính sách của Google.
+      </li>
+      <li>
+        Nếu bạn gửi tin trong phòng trò chuyện cộng đồng, tên hiển thị bạn tự đặt và nội dung tin nhắn được lưu trên máy chủ
+        (Supabase) và ai vào phòng cũng đọc được. Đừng gửi thông tin cá nhân vào phòng trò chuyện.
+      </li>
+    </ul>
+
+    <h2>Xoá dữ liệu</h2>
+    <p>
+      Trong ứng dụng, vào tab <strong>Cá nhân → Xóa tiến trình học</strong>, hoặc gỡ ứng dụng để xoá toàn bộ dữ liệu đã lưu.
+      Trên web, xoá dữ liệu trang web trong cài đặt trình duyệt. Muốn gỡ một tin nhắn trong phòng trò chuyện, hãy liên hệ
+      với chúng tôi.
+    </p>
+
+    <h2>Trẻ em</h2>
+    <p>Ứng dụng dành cho người ôn thi giấy phép lái xe từ 18 tuổi trở lên và không cố ý thu thập dữ liệu của trẻ em.</p>
+
+    <h2>Liên hệ</h2>
+    <p>
+      Mọi câu hỏi về chính sách này, hãy liên hệ qua email hỗ trợ ghi trên trang Google Play của ứng dụng
+      {
+        zaloUrl && (
+          <>
+            hoặc qua{' '}
+            <a class="text-brand underline" href={zaloUrl} rel="nofollow noopener" target="_blank">
+              Zalo
+            </a>
+          </>
+        )
+      }.
+    </p>
+  </article>
+</Base>

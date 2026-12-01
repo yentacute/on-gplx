@@ -28,6 +28,8 @@ eas submit -p android --profile production  # đẩy lên kênh thử nghiệm n
 
 Số `versionCode` do EAS tự quản lý và tự tăng mỗi lần build production (`appVersionSource: remote`).
 Mã gói Android là `com.sammy2309.gplx`; sau khi tải bản đầu tiên lên Play thì không đổi được nữa.
+Mỗi lần ra bản mới, tăng `version` trong `app.json` (vd 1.0.1). Chính sách quyền riêng tư cho Play Console:
+https://ontaplaixe.com/chinh-sach-bao-mat (trang `web/src/pages/chinh-sach-bao-mat.astro`, app mở từ tab Cá nhân).
 
 ## Câu hỏi theo hạng bằng
 
