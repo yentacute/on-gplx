@@ -9,6 +9,7 @@ export const GET: APIRoute = ({ site }) => {
     '/thi-thu',
     '/bien-bao',
     '/meo-ghi-nho',
+    '/chinh-sach-bao-mat',
     paths.allQuestions,
     paths.critical,
     ...LANDING_CLASSES.map((c) => paths.licenseClass(c.id)),

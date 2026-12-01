@@ -13,6 +13,8 @@ const OFFICIAL_SOURCES: ReferenceSource[] = [
   { label: 'Văn bản pháp luật', url: 'https://vbpl.vn' },
 ];
 
+const PRIVACY_POLICY_URL = 'https://ontaplaixe.com/chinh-sach-bao-mat';
+
 const DISCLAIMER =
   'Ứng dụng ôn tập độc lập, không liên kết hoặc đại diện cho bất kỳ cơ quan chính phủ nào. ' +
   'Nội dung chỉ mang tính tham khảo, vui lòng đối chiếu với nguồn chính thức ở trên.';
@@ -52,7 +54,11 @@ export const AppInfoCard = () => {
         ))}
       </View>
 
-      <View className="mt-2 border-t border-slate-100 pt-3">
+      <View className="mt-1 border-t border-slate-100 pt-1">
+        <SourceRow label="Chính sách quyền riêng tư" url={PRIVACY_POLICY_URL} />
+      </View>
+
+      <View className="mt-1 border-t border-slate-100 pt-3">
         <Text className="text-xs leading-5 text-slate-500">{DISCLAIMER}</Text>
       </View>
     </View>
