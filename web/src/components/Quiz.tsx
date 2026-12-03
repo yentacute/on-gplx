@@ -16,7 +16,8 @@ import {
   useStored,
   weakQuestionIds,
 } from '../lib/progress';
-import type { Question } from '../lib/types';
+import { blueprintExam, withClassCritical } from '../lib/blueprint';
+import type { ExamBlueprintPart, Question } from '../lib/types';
 
 type ExamRules = { key: string; durationSec: number; passCount: number };
 
@@ -33,7 +34,9 @@ type Props = {
   /** Where "Đề khác" goes after an exam. */
   moreHref?: string;
   /** Build a fresh random exam in the browser: 3 câu điểm liệt plus random others from the class. */
-  randomFor?: { classId: string; size: number };
+  randomFor?: { classId: string; size: number; blueprint?: ExamBlueprintPart[] };
+  /** The class's own câu điểm liệt (motorbike classes); other bank questions then don't count as điểm liệt. */
+  criticalIds?: number[];
   /** License class shown as a badge in the top bar; practice falls back to the learner's chosen class. */
   classId?: string;
 };
@@ -60,7 +63,7 @@ const randomExam = (pool: Question[], size: number) => {
 
 type Status = 'right' | 'wrong' | 'picked' | 'empty';
 
-export default function Quiz({ title, subtitle, backHref, ids, source, exam, moreHref, randomFor, classId }: Props) {
+export default function Quiz({ title, subtitle, backHref, ids, source, exam, moreHref, randomFor, classId, criticalIds }: Props) {
   const badgeClass = useStored(() => classId ?? getLicenseClass(), classId ?? '');
   const onlyWrong = source === 'wrong';
   const saved = useStored(getSaved, []);
@@ -80,11 +83,15 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
   const instant = isExam && revealMode === 'each';
 
   useEffect(() => {
-    loadQuestions().then((all) => {
+    loadQuestions().then((bank) => {
+      const all = withClassCritical(bank, criticalIds);
       const byId = new Map(all.map((q) => [q.id, q]));
       const log = getAnswers();
+      const classPool = randomFor ? all.filter((q) => q.classes.includes(randomFor.classId)) : [];
       const list = randomFor
-        ? randomExam(all.filter((q) => q.classes.includes(randomFor.classId)), randomFor.size)
+        ? randomFor.blueprint
+          ? blueprintExam(classPool, randomFor.blueprint)
+          : randomExam(classPool, randomFor.size)
         : source
           ? (source === 'wrong' ? weakQuestionIds(log) : getSaved()).flatMap((id) => byId.get(id) ?? [])
           : (ids ?? []).flatMap((id) => byId.get(id) ?? []);

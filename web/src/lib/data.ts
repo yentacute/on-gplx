@@ -5,6 +5,7 @@ import signsJson from '../shared-data/signs.json';
 import classesJson from '../shared-data/licenseClasses.json';
 import examsJson from '../shared-data/exams.json';
 import tipsJson from '../shared-data/tips.json';
+import { blueprintExam, withClassCritical } from './blueprint';
 import type { LicenseClass, Question, Sign, SignGroup, TipSection } from './types';
 
 type RawQuestion = {
@@ -56,8 +57,8 @@ export const SIGN_GROUP_LABEL: Record<SignGroup, string> = {
 export const SIGN_GROUP_ORDER = Object.keys(SIGN_GROUP_LABEL) as SignGroup[];
 
 export const LICENSE_CLASSES = classesJson as LicenseClass[];
-/** Car classes, which the 600-question bank covers. Motorbike classes have no questions yet. */
-export const CAR_CLASSES = LICENSE_CLASSES.filter((c) => QUESTIONS.some((q) => q.classes.includes(c.id)));
+/** Classes with questions in the bank: the car classes (600 câu) and motorbike A1, A (250 câu), B1 (300 câu). */
+export const EXAM_CLASSES = LICENSE_CLASSES.filter((c) => QUESTIONS.some((q) => q.classes.includes(c.id)));
 /** Classes with their own landing page, same set as the Expo site's /thi-thu/hang-x pages. */
 export const LANDING_CLASSES = ['B', 'C1', 'C', 'D1', 'D2', 'D'].flatMap((id) => LICENSE_CLASSES.filter((c) => c.id === id));
 export const classById = (id: string) => LICENSE_CLASSES.find((c) => c.id === id);
@@ -169,15 +170,25 @@ const randomExam = (pool: Question[], size: number, random: () => number) => {
   return shuffle([...critical, ...rest], random).map((q) => q.id);
 };
 
+/** Questions of one class. Motorbike classes mark only their own câu điểm liệt as critical. */
+export const classQuestions = (c: LicenseClass): Question[] =>
+  withClassCritical(QUESTIONS.filter((q) => q.classes.includes(c.id)), c.criticalQuestionIds);
+
+
 /** The 20 fixed exams of a class. Class B uses the hand-picked set in exams.json, like the app. */
 export const fixedExams = (c: LicenseClass): { id: number; questionIds: number[] }[] => {
   const handPicked = examsJson as { id: number; questionIds: number[] }[];
   if (c.id === 'B' && handPicked.every((e) => e.questionIds.length === c.exam.questionCount)) return handPicked;
-  const pool = QUESTIONS.filter((q) => q.classes.includes(c.id));
-  return Array.from({ length: FIXED_EXAM_COUNT }, (_, index) => ({
-    id: index + 1,
-    questionIds: randomExam(pool, c.exam.questionCount, seededRandom(hashText(c.id) + index)),
-  }));
+  const pool = classQuestions(c);
+  return Array.from({ length: FIXED_EXAM_COUNT }, (_, index) => {
+    const random = seededRandom(hashText(c.id) + index);
+    return {
+      id: index + 1,
+      questionIds: c.examBlueprint
+        ? blueprintExam(pool, c.examBlueprint, random).map((q) => q.id)
+        : randomExam(pool, c.exam.questionCount, random),
+    };
+  });
 };
 
 /** Cuts text at a word boundary for titles and meta descriptions. */

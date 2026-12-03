@@ -12,7 +12,17 @@ export type LicenseClass = {
   minAge: number;
   description: string;
   exam: { questionCount: number; timeMinutes: number; passingScore: number };
+  /**
+   * Classes with their own question set (A1, A, B1) list their câu điểm liệt here. Only these
+   * count as điểm liệt for the class, even if the 600-question bank marks more.
+   */
+  criticalQuestionIds?: number[];
+  /** Official exam layout: how many questions each exam takes from each chapter. */
+  examBlueprint?: ExamBlueprintPart[];
 };
+
+/** One part of an exam layout. `chapters` are Roman numerals (I–VI); `critical` takes câu điểm liệt. */
+export type ExamBlueprintPart = { label: string; count: number; chapters?: string[]; critical?: boolean };
 
 export type ExamVersion = 'new' | 'old';
 

@@ -181,8 +181,9 @@ export function SavedCount() {
   return <>{saved.length ? `${saved.length} câu đã lưu` : 'Bấm lưu ở câu khó để xem lại'}</>;
 }
 
-const MAIN_CLASSES = ['B', 'C1', 'C', 'D1', 'D'];
-const classIcon = (id: string): IconName => (id.startsWith('D') ? 'bus' : id.startsWith('C') ? 'truck' : 'car');
+const MAIN_CLASSES = ['A1', 'B', 'C1', 'C', 'D'];
+const classIcon = (id: string): IconName =>
+  id === 'A1' || id === 'A' || id === 'B1' ? 'moto' : id.startsWith('D') ? 'bus' : id.startsWith('C') ? 'truck' : 'car';
 
 /** "Bạn đang học hạng nào?": icon tiles for the common classes; "Tất cả" opens the rest. */
 export function ClassPicker({ classes }: { classes: LicenseClass[] }) {

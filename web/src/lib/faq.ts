@@ -41,7 +41,7 @@ export const HOME_FAQ: FaqItem[] = [
 export const classFaq = (k: LicenseClass): FaqItem[] => [
   {
     question: `Thi lý thuyết bằng lái hạng ${k.id} có bao nhiêu câu?`,
-    answer: `Bài thi lý thuyết hạng ${k.id} có ${k.exam.questionCount} câu, làm trong ${k.exam.timeMinutes} phút. Đề được lấy ngẫu nhiên từ bộ 600 câu hỏi, trong đó có ít nhất một câu điểm liệt.`,
+    answer: `Bài thi lý thuyết hạng ${k.id} có ${k.exam.questionCount} câu, làm trong ${k.exam.timeMinutes} phút. ${k.criticalQuestionIds ? `Đề lấy từ bộ câu hỏi riêng cho hạng ${k.id} (trích từ 600 câu), có đúng 1 câu điểm liệt.` : 'Đề được lấy ngẫu nhiên từ bộ 600 câu hỏi, trong đó có ít nhất một câu điểm liệt.'}`,
   },
   {
     question: `Hạng ${k.id} cần đúng bao nhiêu câu để đỗ?`,

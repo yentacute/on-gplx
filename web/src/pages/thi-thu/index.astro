@@ -1,12 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ExamTab from '../../components/ExamTab.astro';
-import { CAR_CLASSES } from '../../lib/data';
+import { EXAM_CLASSES } from '../../lib/data';
 import { DEFAULT_CLASS } from '../../lib/progress';
 
 // The tab opens straight on the exam list. It is rendered for the default class; a learner who picked
 // another class is sent to that class's page before anything paints.
-const c = CAR_CLASSES.find((x) => x.id === DEFAULT_CLASS)!;
+const c = EXAM_CLASSES.find((x) => x.id === DEFAULT_CLASS)!;
 ---
 
 <Base
