@@ -126,7 +126,7 @@ const LicenseClassPage = () => {
           <SectionHeading>Câu hỏi thường gặp về thi hạng {c.id}</SectionHeading>
           {faq.map(({ question, answer }) => (
             <View key={question} className="gap-1 py-1">
-              <Text role="heading" aria-level={3} className="text-[15px] font-semibold text-slate-900">
+              <Text role="heading" aria-level={3} className="text-base font-semibold text-slate-900">
                 {question}
               </Text>
               <Paragraph>{answer}</Paragraph>

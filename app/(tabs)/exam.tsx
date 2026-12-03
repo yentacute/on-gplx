@@ -74,7 +74,7 @@ const RevealChoice = ({
       <Ionicons name={option.icon} size={18} color={selected ? '#ffffff' : '#64748b'} />
     </View>
     <View className="flex-1">
-      <Text className="text-[15px] font-semibold text-slate-900">{option.title}</Text>
+      <Text className="text-base font-semibold text-slate-900">{option.title}</Text>
       <Text className="text-xs text-slate-500">{option.hint}</Text>
     </View>
     <Ionicons
@@ -181,7 +181,7 @@ const ExamTile = ({
         >
           <Text className="text-base font-semibold text-slate-900">Đề {exam.id}</Text>
           <Text
-            className="text-[12px] font-semibold"
+            className="text-xs font-semibold"
             style={{ color: status.color }}
             numberOfLines={1}
             adjustsFontSizeToFit

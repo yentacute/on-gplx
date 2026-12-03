@@ -43,7 +43,7 @@ const StatBar = ({ stat, color }: { stat: TipStat; color: string }) => (
         />
       ) : null}
     </View>
-    <Text className="text-[11px] text-slate-500">
+    <Text className="text-2xs text-slate-500">
       {stat.detail}
       {stat.chance !== undefined ? ` · ngẫu nhiên ≈ ${stat.chance}%` : ''}
     </Text>
@@ -105,7 +105,7 @@ const TipCard = ({ tip, index, color, open, onToggle, onPractice }: TipCardProps
       <View className="gap-3 p-3 pt-3">
         <View className="flex-row gap-2 rounded-xl p-3" style={{ backgroundColor: `${color}12` }}>
           <Ionicons name="bulb" size={18} color={color} />
-          <Text className="flex-1 text-sm font-semibold leading-5" style={{ color: '#0f172a' }}>
+          <Text className="flex-1 text-sm font-semibold leading-[22px]" style={{ color: '#0f172a' }}>
             {tip.takeaway}
           </Text>
         </View>

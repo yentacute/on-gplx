@@ -75,7 +75,7 @@ export const QuestionCard = (props: Props) => {
         >
           <Text
             style={{ fontFamily: INTER.medium }}
-            className={`text-sm font-medium leading-[22px] ${optionTextClass(i, props)}`}
+            className={`text-sm font-medium leading-6 ${optionTextClass(i, props)}`}
           >
             <Text style={{ fontFamily: INTER.semibold }} className="font-semibold">
               {i + 1}.{' '}

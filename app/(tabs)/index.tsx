@@ -82,7 +82,7 @@ const LicenseRow = ({ item, active, onPress }: LicenseRowProps) => (
         <Text className={'text-sm font-bold ' + (active ? 'text-white' : 'text-slate-700')}>{item.id}</Text>
       </View>
       <View className="flex-1 gap-0.5">
-        <Text className="text-[15px] font-semibold text-slate-900" numberOfLines={1}>
+        <Text className="text-base font-semibold text-slate-900" numberOfLines={1}>
           {item.title}
         </Text>
         <Text className="text-xs text-slate-500" numberOfLines={1}>
@@ -145,7 +145,7 @@ const HomeGuide = () => (
     <View className="gap-2">
       {HOME_FAQ.map(({ question, answer }) => (
         <View key={question} className="gap-1 rounded-2xl border border-slate-200 bg-white p-4">
-          <Text role="heading" aria-level={3} className="text-[15px] font-semibold text-slate-900">
+          <Text role="heading" aria-level={3} className="text-base font-semibold text-slate-900">
             {question}
           </Text>
           <Text className="text-sm leading-6 text-slate-600">{answer}</Text>

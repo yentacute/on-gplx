@@ -101,7 +101,7 @@ export const ActionLink = ({ href, label, primary = false }: { href: Href; label
 
 /** Non-heading header title: these pages put their <h1> in the body. */
 export const PlainHeaderTitle = ({ text }: { text: string }) => (
-  <Text numberOfLines={1} className="text-[17px] font-semibold text-slate-900">
+  <Text numberOfLines={1} className="text-[18px] font-semibold text-slate-900">
     {text}
   </Text>
 );
@@ -118,8 +118,8 @@ export const NavList = ({ items }: { items: NavItem[] }) => (
           className={'flex-row items-center gap-3 px-4 py-3 ' + (i === 0 ? '' : 'border-t border-slate-100')}
         >
           <View className="flex-1 gap-0.5">
-            <Text className="text-[15px] font-semibold leading-5 text-slate-900">{item.title}</Text>
-            {item.subtitle ? <Text className="text-[13px] text-slate-500">{item.subtitle}</Text> : null}
+            <Text className="text-base font-semibold leading-5 text-slate-900">{item.title}</Text>
+            {item.subtitle ? <Text className="text-sm text-slate-500">{item.subtitle}</Text> : null}
           </View>
           {item.badge ? (
             <View className="rounded-full bg-primary-light px-2.5 py-1">
