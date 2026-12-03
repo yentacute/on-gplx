@@ -66,9 +66,9 @@ const SignRow = ({ sign, first, onPress }: SignRowProps) => {
         {sign.group === 'vachke' ? null : (
           <Text className="text-xs font-semibold text-primary">{sign.id}</Text>
         )}
-        <Text className="text-[15px] font-semibold leading-5 text-slate-900">{name}</Text>
+        <Text className="text-base font-semibold leading-6 text-slate-900">{name}</Text>
         {sign.meaning ? (
-          <Text className="text-[13px] leading-[18px] text-slate-500" numberOfLines={2}>
+          <Text className="text-sm leading-5 text-slate-500" numberOfLines={2}>
             {sign.meaning}
           </Text>
         ) : null}

@@ -51,7 +51,7 @@ const THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: '
 /** Shared look for stack headers, matching the tab headers: centered 17px semibold title. */
 const STACK_SCREEN_OPTIONS = {
   headerTitleAlign: 'center' as const,
-  headerTitleStyle: { fontSize: 17, fontWeight: '600' as const, color: '#0f172a' },
+  headerTitleStyle: { fontSize: 18, fontWeight: '600' as const, color: '#0f172a' },
   contentStyle: WEB_COLUMN,
 };
 

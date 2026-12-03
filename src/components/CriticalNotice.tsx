@@ -11,7 +11,7 @@ export const CriticalNotice = () => (
     className="flex-row items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-2.5 py-2"
   >
     <Ionicons name="warning" size={18} color={RED} />
-    <Text style={{ fontFamily: INTER.regular }} className="flex-1 text-[13px] font-normal leading-5 text-red-800">
+    <Text style={{ fontFamily: INTER.regular }} className="flex-1 text-sm font-normal leading-[22px] text-red-800">
       <Text style={{ fontFamily: INTER.semibold }} className="font-semibold text-red-700">
         Câu điểm liệt
       </Text>

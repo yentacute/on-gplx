@@ -1,17 +1,19 @@
 // Web: load Inter through @font-face and apply it to all text, then pin the
-// Tailwind text sizes so they match the native app.
+// Tailwind text sizes so they match the native app (same scale as fontSize in tailwind.config.js).
 
 // Latin + Vietnamese subsets of Inter as woff2 (about 42 KB each, against 340 KB for the full TTF).
 // Made with: pyftsubset Inter_<weight>.ttf --flavor=woff2 --unicodes=U+0000-024F,U+0300-036F,U+1E00-1EFF,U+2000-22FF,U+25A0-25FF
 const INTER_WEIGHTS = [400, 500, 600, 700];
 
 const TEXT_SIZES: Record<string, [fontSize: number, lineHeight: number]> = {
-  'text-xs': [12, 16],
-  'text-sm': [13, 18],
-  'text-base': [15, 22],
-  'text-lg': [17, 24],
-  'text-xl': [19, 26],
-  'text-2xl': [22, 28],
+  'text-2xs': [12, 16],
+  'text-xs': [13, 18],
+  'text-sm': [15, 22],
+  'text-base': [17, 24],
+  'text-lg': [19, 26],
+  'text-xl': [21, 28],
+  'text-2xl': [24, 30],
+  'text-3xl': [28, 34],
 };
 
 const addStyle = (css: string) => {

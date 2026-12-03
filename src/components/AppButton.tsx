@@ -52,7 +52,7 @@ export const AppButton = ({ label, onPress, variant = 'primary', icon, disabled 
           }}
         >
           {icon ? <Ionicons name={icon} size={18} color={contentColor} /> : null}
-          <Text style={{ fontSize: 14, fontWeight: '600', color: contentColor }}>{label}</Text>
+          <Text style={{ fontSize: 16, fontWeight: '600', color: contentColor }}>{label}</Text>
         </View>
       </Pressable>
     </View>

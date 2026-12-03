@@ -40,7 +40,7 @@ const HeaderTitle = ({ text, isPageTitle }: { text: string; isPageTitle: boolean
     role={isPageTitle ? 'heading' : undefined}
     aria-level={isPageTitle ? 1 : undefined}
     numberOfLines={1}
-    className="text-[17px] font-semibold text-slate-900"
+    className="text-[18px] font-semibold text-slate-900"
   >
     {text}
   </Text>
