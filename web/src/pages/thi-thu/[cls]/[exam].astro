@@ -1,11 +1,11 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import Quiz from '../../../components/Quiz';
-import { CAR_CLASSES, fixedExams, paths } from '../../../lib/data';
+import { EXAM_CLASSES, fixedExams, paths } from '../../../lib/data';
 import type { LicenseClass } from '../../../lib/types';
 
 export const getStaticPaths = () =>
-  CAR_CLASSES.flatMap((c) => [
+  EXAM_CLASSES.flatMap((c) => [
     ...fixedExams(c).map((e) => ({
       params: { cls: `hang-${c.id.toLowerCase()}`, exam: `de-${e.id}` },
       props: { c, examId: e.id, ids: e.questionIds },
@@ -28,6 +28,7 @@ const title = examId ? `Đề số ${examId} · Hạng ${c.id}` : `Đề ngẫu 
         backHref={paths.licenseClass(c.id)}
         moreHref={paths.licenseClass(c.id)}
         ids={ids}
+        criticalIds={c.criticalQuestionIds}
         exam={{ key: `${c.id}-${examId}`, durationSec: c.exam.timeMinutes * 60, passCount: c.exam.passingScore }}
       />
     ) : (
@@ -38,7 +39,8 @@ const title = examId ? `Đề số ${examId} · Hạng ${c.id}` : `Đề ngẫu 
         subtitle={`${c.exam.questionCount} câu · ${c.exam.timeMinutes} phút · đạt ${c.exam.passingScore}`}
         backHref={paths.licenseClass(c.id)}
         moreHref={paths.exam(c.id, 'ngau-nhien')}
-        randomFor={{ classId: c.id, size: c.exam.questionCount }}
+        randomFor={{ classId: c.id, size: c.exam.questionCount, blueprint: c.examBlueprint }}
+        criticalIds={c.criticalQuestionIds}
         exam={{ key: `${c.id}-random`, durationSec: c.exam.timeMinutes * 60, passCount: c.exam.passingScore }}
       />
     )

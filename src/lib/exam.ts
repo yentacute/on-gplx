@@ -1,6 +1,6 @@
 import { EXAMS, questionsForClass } from '@/data';
 import { LICENSE_CLASSES } from '@/data/licenseClasses';
-import type { Exam, ExamResult, ExamRules, LicenseClassId, Question } from '@/types';
+import type { Exam, ExamBlueprintPart, ExamResult, ExamRules, LicenseClassId, Question } from '@/types';
 
 /** Class B rules, used when a class is missing from licenseClasses.json. */
 const DEFAULT_RULES: ExamRules = { questionCount: 30, durationSec: 20 * 60, passCount: 27 };
@@ -60,6 +60,28 @@ export const makeRandomExam = (questions: Question[], size: number, random: Rand
   return shuffle([...critical, ...rest], random);
 };
 
+/** Roman numeral of a question's chapter, e.g. `V` for "Chương V. Báo hiệu đường bộ". */
+const chapterNumeral = (q: Question) => q.category.match(/^Chương ([IVX]+)\./)?.[1] ?? '';
+
+/**
+ * An exam laid out like the official one: each part takes its own number of questions from its
+ * chapters (or from the câu điểm liệt), in that order. Non-critical parts never pick a câu điểm liệt.
+ */
+export const makeBlueprintExam = (questions: Question[], parts: ExamBlueprintPart[], random: Random = Math.random) =>
+  parts.flatMap((part) => {
+    const pool = questions.filter((q) =>
+      part.critical ? q.isCritical : !q.isCritical && (part.chapters ?? []).includes(chapterNumeral(q)),
+    );
+    return shuffle(pool, random).slice(0, part.count);
+  });
+
+/** A random exam for a class: by the official layout when the class has one, otherwise mixed. */
+export const makeClassExam = (licenseClass: LicenseClassId, questions: Question[], random: Random = Math.random) => {
+  const blueprint = LICENSE_CLASSES.find((c) => c.id === licenseClass)?.examBlueprint;
+  if (blueprint) return makeBlueprintExam(questions, blueprint, random);
+  return makeRandomExam(questions, examRulesFor(licenseClass).questionCount, random);
+};
+
 const fixedExamCache = new Map<LicenseClassId, Exam[]>();
 
 /**
@@ -76,7 +98,7 @@ export const fixedExamsFor = (licenseClass: LicenseClassId): Exam[] => {
     ? EXAMS
     : Array.from({ length: pool.length > 0 ? FIXED_EXAM_COUNT : 0 }, (_, index) => ({
         id: index + 1,
-        questionIds: makeRandomExam(pool, questionCount, seededRandom(hashText(licenseClass) + index)).map((q) => q.id),
+        questionIds: makeClassExam(licenseClass, pool, seededRandom(hashText(licenseClass) + index)).map((q) => q.id),
       }));
   fixedExamCache.set(licenseClass, exams);
   return exams;

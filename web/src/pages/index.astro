@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { RoadmapCard, ExamCta, ChapterProgress, ClassPicker, StudyProgress, ExamLink, WrongCount, SavedCount } from '../components/HomeIslands';
-import { CAR_CLASSES, CHAPTERS, CRITICAL_QUESTIONS, QUESTIONS, SIGNS, TIPS, paths } from '../lib/data';
+import { EXAM_CLASSES, CHAPTERS, CRITICAL_QUESTIONS, QUESTIONS, SIGNS, TIPS, paths } from '../lib/data';
 import { TONES } from '../lib/icons';
 import { HOME_FAQ, faqLd } from '../lib/faq';
 
@@ -44,7 +44,7 @@ const tiles = [
       <h2>Bạn đang học hạng nào?</h2>
       <a href="/thi-thu">Chọn hạng khác <Icon name="chevron-right" size={15} /></a>
     </div>
-    <ClassPicker client:load classes={CAR_CLASSES} />
+    <ClassPicker client:load classes={EXAM_CLASSES} />
 
     <div class="hub-head hub-head-spaced">
       <div>

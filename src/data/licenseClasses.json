@@ -9,7 +9,72 @@
       "questionCount": 25,
       "timeMinutes": 19,
       "passingScore": 21
-    }
+    },
+    "criticalQuestionIds": [
+      19,
+      20,
+      21,
+      22,
+      24,
+      26,
+      27,
+      28,
+      30,
+      47,
+      48,
+      52,
+      53,
+      63,
+      64,
+      65,
+      68,
+      70,
+      71,
+      72
+    ],
+    "examBlueprint": [
+      {
+        "label": "Quy định chung và quy tắc giao thông",
+        "chapters": [
+          "I"
+        ],
+        "count": 8
+      },
+      {
+        "label": "Tình huống mất an toàn giao thông nghiêm trọng (điểm liệt)",
+        "critical": true,
+        "count": 1
+      },
+      {
+        "label": "Văn hóa giao thông, đạo đức người lái xe",
+        "chapters": [
+          "II"
+        ],
+        "count": 1
+      },
+      {
+        "label": "Kỹ thuật lái xe, cấu tạo và sửa chữa",
+        "chapters": [
+          "III",
+          "IV"
+        ],
+        "count": 1
+      },
+      {
+        "label": "Báo hiệu đường bộ",
+        "chapters": [
+          "V"
+        ],
+        "count": 8
+      },
+      {
+        "label": "Sa hình và xử lý tình huống giao thông",
+        "chapters": [
+          "VI"
+        ],
+        "count": 6
+      }
+    ]
   },
   {
     "id": "A",
@@ -21,7 +86,72 @@
       "questionCount": 25,
       "timeMinutes": 19,
       "passingScore": 23
-    }
+    },
+    "criticalQuestionIds": [
+      19,
+      20,
+      21,
+      22,
+      24,
+      26,
+      27,
+      28,
+      30,
+      47,
+      48,
+      52,
+      53,
+      63,
+      64,
+      65,
+      68,
+      70,
+      71,
+      72
+    ],
+    "examBlueprint": [
+      {
+        "label": "Quy định chung và quy tắc giao thông",
+        "chapters": [
+          "I"
+        ],
+        "count": 8
+      },
+      {
+        "label": "Tình huống mất an toàn giao thông nghiêm trọng (điểm liệt)",
+        "critical": true,
+        "count": 1
+      },
+      {
+        "label": "Văn hóa giao thông, đạo đức người lái xe",
+        "chapters": [
+          "II"
+        ],
+        "count": 1
+      },
+      {
+        "label": "Kỹ thuật lái xe, cấu tạo và sửa chữa",
+        "chapters": [
+          "III",
+          "IV"
+        ],
+        "count": 1
+      },
+      {
+        "label": "Báo hiệu đường bộ",
+        "chapters": [
+          "V"
+        ],
+        "count": 8
+      },
+      {
+        "label": "Sa hình và xử lý tình huống giao thông",
+        "chapters": [
+          "VI"
+        ],
+        "count": 6
+      }
+    ]
   },
   {
     "id": "B1",
@@ -33,7 +163,82 @@
       "questionCount": 25,
       "timeMinutes": 19,
       "passingScore": 23
-    }
+    },
+    "criticalQuestionIds": [
+      19,
+      20,
+      21,
+      22,
+      24,
+      26,
+      27,
+      28,
+      30,
+      47,
+      48,
+      52,
+      53,
+      63,
+      64,
+      65,
+      68,
+      70,
+      71,
+      72,
+      73,
+      74,
+      87,
+      89,
+      90,
+      91,
+      92,
+      215,
+      254,
+      255
+    ],
+    "examBlueprint": [
+      {
+        "label": "Quy định chung và quy tắc giao thông",
+        "chapters": [
+          "I"
+        ],
+        "count": 8
+      },
+      {
+        "label": "Tình huống mất an toàn giao thông nghiêm trọng (điểm liệt)",
+        "critical": true,
+        "count": 1
+      },
+      {
+        "label": "Văn hóa giao thông, đạo đức người lái xe",
+        "chapters": [
+          "II"
+        ],
+        "count": 1
+      },
+      {
+        "label": "Kỹ thuật lái xe, cấu tạo và sửa chữa",
+        "chapters": [
+          "III",
+          "IV"
+        ],
+        "count": 1
+      },
+      {
+        "label": "Báo hiệu đường bộ",
+        "chapters": [
+          "V"
+        ],
+        "count": 8
+      },
+      {
+        "label": "Sa hình và xử lý tình huống giao thông",
+        "chapters": [
+          "VI"
+        ],
+        "count": 6
+      }
+    ]
   },
   {
     "id": "B",

@@ -1,6 +1,7 @@
 import type { Exam, Question, RawQuestion, Topic, TrafficSign } from '@/types';
 import examsJson from './exams.json';
 import questionsJson from './questions.json';
+import { LICENSE_CLASSES } from './licenseClasses';
 import signsJson from './signs.json';
 
 const OPTION_KEYS = ['a', 'b', 'c', 'd'] as const;
@@ -45,9 +46,22 @@ export const EXAMS: Exam[] = examsJson;
 
 export const SIGNS = signsJson as TrafficSign[];
 
-/** Questions used for one license class. */
-export const questionsForClass = (licenseClass: string) =>
-  QUESTIONS.filter((q) => q.licenseTypes.includes(licenseClass));
+const questionsByClass = new Map<string, Question[]>();
 
-/** False for classes whose question set is not in the bundled data yet (motorbike classes for now). */
+/**
+ * Questions used for one license class. Motorbike classes (A1, A, B1) have their own, shorter list of
+ * câu điểm liệt, so `isCritical` is set from that list for them.
+ */
+export const questionsForClass = (licenseClass: string): Question[] => {
+  const cached = questionsByClass.get(licenseClass);
+  if (cached) return cached;
+  const pool = QUESTIONS.filter((q) => q.licenseTypes.includes(licenseClass));
+  const criticalIds = LICENSE_CLASSES.find((c) => c.id === licenseClass)?.criticalQuestionIds;
+  const critical = criticalIds ? new Set(criticalIds) : undefined;
+  const result = critical ? pool.map((q) => ({ ...q, isCritical: critical.has(q.id) })) : pool;
+  questionsByClass.set(licenseClass, result);
+  return result;
+};
+
+/** False for classes with no questions in the bundled data. */
 export const classHasQuestions = (licenseClass: string) => QUESTIONS.some((q) => q.licenseTypes.includes(licenseClass));

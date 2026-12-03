@@ -13,7 +13,7 @@ import { PassCelebration } from '@/components/PassCelebration';
 import { QuestionCard } from '@/components/QuestionCard';
 import { QuizProgress } from '@/components/QuizProgress';
 import { ResultSummary } from '@/components/ResultSummary';
-import { examRulesFor, fixedExamKey, fixedExamsFor, formatTime, gradeExam, makeRandomExam } from '@/lib/exam';
+import { examRulesFor, fixedExamKey, fixedExamsFor, formatTime, gradeExam, makeClassExam } from '@/lib/exam';
 import { routeMetadata } from '@/seo/pages';
 import { useSettings, useSettingsHydrated } from '@/store/settings';
 import type { Question, QuizMode } from '@/types';
@@ -84,7 +84,7 @@ const QuizScreen = () => {
     if (category) return allQuestions.filter((q) => q.category === category);
     if (isExam) {
       const exam = fixedExamsFor(licenseClass).find((e) => e.id === fixedExamId);
-      if (!exam) return makeRandomExam(allQuestions, rules.questionCount);
+      if (!exam) return makeClassExam(licenseClass, allQuestions);
       const byId = new Map(allQuestions.map((q) => [q.id, q]));
       return exam.questionIds.flatMap((id) => byId.get(id) ?? []);
     }

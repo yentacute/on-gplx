@@ -3,7 +3,7 @@
 import Icon from './Icon.astro';
 import { ExamClassSwitch } from './HomeIslands';
 import { ExamCellStatus, ExamHeroProgress, ExamRevealToggle } from './ExamIslands';
-import { CAR_CLASSES, CHAPTERS, fixedExams, paths } from '../lib/data';
+import { EXAM_CLASSES, CHAPTERS, classQuestions, fixedExams, paths } from '../lib/data';
 import { classFaq } from '../lib/faq';
 import type { LicenseClass } from '../lib/types';
 
@@ -11,12 +11,14 @@ type Props = { c: LicenseClass };
 const { c } = Astro.props;
 const exams = fixedExams(c);
 const faq = classFaq(c);
+const pool = classQuestions(c);
+const criticalCount = pool.filter((q) => q.critical).length;
 const heading = `Thi thử lý thuyết lái xe hạng ${c.id}`;
 ---
 
   <section class="container-page exam-class-page">
     <div class="xt">
-      <ExamClassSwitch client:load classes={CAR_CLASSES} currentId={c.id} hrefPattern="/thi-thu/hang-{id}" />
+      <ExamClassSwitch client:load classes={EXAM_CLASSES} currentId={c.id} hrefPattern="/thi-thu/hang-{id}" />
       <div class="xt-hero">
         <div class="xt-hero-head">
           <div class="min-w-0">
@@ -61,9 +63,21 @@ const heading = `Thi thử lý thuyết lái xe hạng ${c.id}`;
       <div class="exam-info-card">
         <h2 class="text-lg font-bold">Cấu trúc đề thi hạng {c.id}</h2>
         <p class="mt-2 text-sm leading-relaxed text-soft">
-          Đề gồm {c.exam.questionCount} câu lấy từ bộ 600 câu hỏi, chia theo 6 chương. Mỗi đề có câu điểm liệt: trả lời sai
-          một câu điểm liệt là trượt ngay. Ôn trước theo từng chương:
+          Đề gồm {c.exam.questionCount} câu lấy từ {pool.length < 600 ? `bộ ${pool.length} câu dành cho hạng ${c.id} (trích từ 600 câu)` : 'bộ 600 câu hỏi'}, trong đó có {criticalCount} câu điểm liệt. Trả lời sai
+          một câu điểm liệt là trượt ngay. {c.examBlueprint ? 'Mỗi đề gồm:' : 'Ôn trước theo từng chương:'}
         </p>
+        {
+          c.examBlueprint && (
+            <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-soft">
+              {c.examBlueprint.map((p) => (
+                <li>
+                  {p.count} câu {p.label.charAt(0).toLowerCase() + p.label.slice(1)}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        {c.examBlueprint && <p class="mt-3 text-sm text-soft">Ôn trước theo từng chương:</p>}
         <ul class="mt-3 space-y-1.5 text-sm">
           {
             CHAPTERS.map((ch) => (

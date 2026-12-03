@@ -101,17 +101,6 @@ const LicenseRow = ({ item, active, onPress }: LicenseRowProps) => (
   </Pressable>
 );
 
-/** Placeholder for classes whose question set is not bundled yet. */
-const LockedClasses = ({ classes }: { classes: LicenseClass[] }) => (
-  <View className="flex-row items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white px-3 py-3">
-    <Ionicons name="lock-closed-outline" size={20} color="#94a3b8" />
-    <View className="flex-1 gap-0.5">
-      <Text className="text-sm font-semibold text-slate-700">{classes.map((c) => c.id).join(', ')} · sắp có</Text>
-      <Text className="text-xs text-slate-500">Đang bổ sung bộ câu hỏi riêng cho xe mô tô</Text>
-    </View>
-  </View>
-);
-
 /** Intro and FAQ about the theory test: readable help for learners and indexable text for search. */
 const HomeGuide = () => (
   <View className="gap-3">
@@ -119,8 +108,8 @@ const HomeGuide = () => (
     <SectionTitle>Ôn thi lý thuyết lái xe miễn phí</SectionTitle>
     <View className="gap-3 rounded-2xl border border-slate-200 bg-white p-4">
       <Text className="text-sm leading-6 text-slate-700">
-        Ôn tập đủ 600 câu hỏi lý thuyết lái xe ô tô hạng B, C1, C, D1, D2, D và các hạng kéo rơ-moóc. Mỗi câu có đáp
-        án và giải thích, đánh dấu riêng 60 câu điểm liệt. Thi thử theo đúng số câu, thời gian và điểm đạt của từng
+        Ôn tập đủ 600 câu hỏi lý thuyết lái xe ô tô hạng B, C1, C, D1, D2, D và các hạng kéo rơ-moóc, cùng bộ 250 câu
+        cho xe máy hạng A1, A và 300 câu cho hạng B1. Mỗi câu có đáp án và giải thích, đánh dấu riêng câu điểm liệt. Thi thử theo đúng số câu, thời gian và điểm đạt của từng
         hạng, xem lại câu sai và tra cứu biển báo giao thông. Miễn phí, không cần đăng ký.
       </Text>
       <View className="flex-row flex-wrap gap-2">
@@ -169,13 +158,11 @@ const HomeScreen = () => {
 
   const renderClasses = (classes: LicenseClass[]) => {
     const open = classes.filter((c) => classHasQuestions(c.id));
-    const locked = classes.filter((c) => !classHasQuestions(c.id));
     return (
       <View className="gap-2">
         {open.map((c) => (
           <LicenseRow key={c.id} item={c} active={c.id === licenseClass} onPress={() => chooseClass(c.id)} />
         ))}
-        {locked.length > 0 ? <LockedClasses classes={locked} /> : null}
       </View>
     );
   };

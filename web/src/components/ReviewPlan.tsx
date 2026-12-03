@@ -30,13 +30,15 @@ const formatDate = (at: number) =>
 type Task = { icon: IconName; tone: string; title: string; detail: string; minutes: number; href: string };
 
 /** "Cần ôn gì": readiness estimate, the most important next step, a study plan, stats and exam history. */
-export default function ReviewPlan({ classes, chapters, criticalIds }: Props) {
+export default function ReviewPlan({ classes, chapters, criticalIds: bankCriticalIds }: Props) {
   const answers = useStored(getAnswers, {});
   const history = useStored(getExamHistory, []);
   const saved = useStored(getSaved, []);
   const studySeconds = useStored(getStudySeconds, 0);
   const classId = useStored(getLicenseClass, DEFAULT_CLASS);
   const cls = classes.find((c) => c.id === classId) ?? classes[0]!;
+  // Motorbike classes have their own, shorter list of câu điểm liệt.
+  const criticalIds = cls.criticalQuestionIds ?? bankCriticalIds;
 
   const total = chapters.reduce((n, c) => n + c.ids.length, 0);
   const answered = Object.keys(answers).length;
