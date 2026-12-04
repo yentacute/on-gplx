@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { classHasQuestions } from '@/data';
-import type { ExamDraft, ExamReveal, ExamScore, ExamVersion, LicenseClassId } from '@/types';
+import type { ExamDraft, ExamHistoryEntry, ExamReveal, ExamScore, ExamVersion, LicenseClassId } from '@/types';
 
 type SettingsData = {
   licenseClass: LicenseClassId;
@@ -14,6 +14,12 @@ type SettingsData = {
   examScores: Record<string, ExamScore>;
   /** Unfinished exams the user saved to continue later. */
   examDrafts: Record<string, ExamDraft>;
+  /** Every question answered at least once, for study progress. */
+  answeredIds: number[];
+  /** Finished exams, newest first (kept to the last 20). */
+  examHistory: ExamHistoryEntry[];
+  /** Questions the learner bookmarked ("Đánh dấu") to look at again. */
+  bookmarkIds: number[];
 };
 
 type SettingsActions = {
@@ -24,6 +30,9 @@ type SettingsActions = {
   saveExamDraft: (examKey: string, draft: ExamDraft) => void;
   clearExamDraft: (examKey: string) => void;
   addWrong: (ids: number[]) => void;
+  markAnswered: (ids: number[]) => void;
+  addExamHistory: (entry: ExamHistoryEntry) => void;
+  toggleBookmark: (id: number) => void;
   removeWrong: (ids: number[]) => void;
   reset: () => void;
 };
@@ -35,7 +44,12 @@ const DEFAULTS: SettingsData = {
   examReveal: 'end',
   examScores: {},
   examDrafts: {},
+  answeredIds: [],
+  examHistory: [],
+  bookmarkIds: [],
 };
+
+const HISTORY_LIMIT = 20;
 
 /** Keeps a new score only if it is better than the saved one (passing beats failing, then more correct). */
 const isBetterScore = (next: ExamScore, previous?: ExamScore) =>
@@ -63,6 +77,20 @@ export const useSettings = create<SettingsData & SettingsActions>()(
           return { examDrafts: rest };
         }),
       addWrong: (ids) => set((state) => ({ wrongIds: Array.from(new Set([...state.wrongIds, ...ids])) })),
+      markAnswered: (ids) =>
+        set((state) => {
+          const known = new Set(state.answeredIds);
+          const added = ids.filter((id) => !known.has(id));
+          return added.length > 0 ? { answeredIds: [...state.answeredIds, ...added] } : {};
+        }),
+      addExamHistory: (entry) =>
+        set((state) => ({ examHistory: [entry, ...state.examHistory].slice(0, HISTORY_LIMIT) })),
+      toggleBookmark: (id) =>
+        set((state) => ({
+          bookmarkIds: state.bookmarkIds.includes(id)
+            ? state.bookmarkIds.filter((b) => b !== id)
+            : [...state.bookmarkIds, id],
+        })),
       removeWrong: (ids) => set((state) => ({ wrongIds: state.wrongIds.filter((id) => !ids.includes(id)) })),
       reset: () => set(DEFAULTS),
     }),
