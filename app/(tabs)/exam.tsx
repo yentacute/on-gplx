@@ -24,7 +24,7 @@ const REVEAL_OPTIONS: RevealOption[] = [
 ];
 
 const SectionTitle = ({ children }: { children: string }) => (
-  <Text role="heading" aria-level={2} className="mt-3 text-sm font-semibold text-slate-900">{children}</Text>
+  <Text role="heading" aria-level={2} className="mt-3 text-sm font-semibold text-slate-800">{children}</Text>
 );
 
 /** Small icon + value pill in the hero, e.g. "30 câu". */
@@ -48,7 +48,7 @@ type StartExamDialogProps = {
 
 const DialogStat = ({ value, label }: { value: string; label: string }) => (
   <View className="flex-1 items-center gap-0.5 rounded-2xl bg-slate-50 py-2.5">
-    <Text className="text-lg font-bold text-slate-900">{value}</Text>
+    <Text className="text-lg font-bold text-slate-800">{value}</Text>
     <Text className="text-xs text-slate-500">{label}</Text>
   </View>
 );
@@ -75,7 +75,7 @@ const RevealChoice = ({
       <Ionicons name={option.icon} size={18} color={selected ? '#ffffff' : '#64748b'} />
     </View>
     <View className="flex-1">
-      <Text className="text-base font-semibold text-slate-900">{option.title}</Text>
+      <Text className="text-base font-semibold text-slate-800">{option.title}</Text>
       <Text className="text-xs text-slate-500">{option.hint}</Text>
     </View>
     <Ionicons
@@ -114,7 +114,7 @@ const StartExamDialog = ({
             <Ionicons name={examId === undefined ? 'shuffle' : 'document-text'} size={24} color={COLORS.primary} />
           </View>
           <View className="flex-1">
-            <Text className="text-lg font-semibold text-slate-900">
+            <Text className="text-lg font-semibold text-slate-800">
               {examId === undefined ? 'Đề ngẫu nhiên' : `Đề số ${examId}`}
             </Text>
             <Text className="text-sm text-slate-500">Thi thử hạng {licenseClass}</Text>
@@ -154,7 +154,7 @@ const examStatus = (score?: ExamScore, draft?: ExamDraft): TileStatus => {
   if (draft) {
     return { text: `⏱ ${formatTime(draft.remainingSec)}`, color: COLORS.primary, tint: COLORS.primarySoft, border: COLORS.primary };
   }
-  if (!score) return { text: 'Chưa làm', color: COLORS.faint, tint: COLORS.surface, border: COLORS.surface };
+  if (!score) return { text: 'Chưa làm', color: COLORS.faint, tint: COLORS.surface, border: COLORS.line };
   if (score.passed) {
     return { text: `Đạt ${score.correct}/${score.total}`, color: COLORS.success, tint: COLORS.successLight, border: '#bbf7d0' };
   }
@@ -181,11 +181,11 @@ const ExamTile = ({
         style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] })}
       >
         <View
-          className="items-center rounded-2xl border-2 px-1 pb-2 pt-1.5"
+          className="items-center rounded-2xl border px-1 pb-2 pt-1.5"
           style={{ borderColor: status.border, backgroundColor: status.tint }}
         >
           <Text className="text-2xs font-medium text-slate-400">Đề</Text>
-          <Text className="text-xl font-bold text-slate-900" style={{ fontVariant: ['tabular-nums'] }}>
+          <Text className="text-xl font-bold text-slate-800" style={{ fontVariant: ['tabular-nums'] }}>
             {exam.id}
           </Text>
           <Text className="text-2xs font-semibold" style={{ color: status.color }} numberOfLines={1}>
@@ -226,7 +226,7 @@ const ExamScreen = () => {
   const hasDraft = nextExam ? Boolean(draftOf(nextExam)) : false;
 
   return (
-    <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="gap-3 p-4">
+    <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-4">
       <View className="gap-4 overflow-hidden rounded-3xl bg-primary p-4">
         <View className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
         <View className="flex-row items-end justify-between gap-3">
@@ -252,7 +252,6 @@ const ExamScreen = () => {
         </View>
         {nextExam ? (
           <AppButton
-            variant="light"
             icon="play"
             label={hasDraft ? `Tiếp tục đề số ${nextExam.id}` : `Bắt đầu đề số ${nextExam.id}`}
             onPress={() => openExam(nextExam.id)}

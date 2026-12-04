@@ -69,7 +69,7 @@ export const ResultSummary = ({ result, answered, isExam, timeText, timedOut, on
         <View className="gap-2">
           <View className="flex-row items-baseline justify-between">
             <Text className="text-sm font-medium text-slate-500">Số câu đúng</Text>
-            <Text className="text-lg font-bold text-slate-900">
+            <Text className="text-lg font-bold text-slate-800">
               {result.correct}/{result.total}
               <Text className="text-sm font-medium text-slate-400"> · {percent}%</Text>
             </Text>

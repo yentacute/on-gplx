@@ -178,7 +178,7 @@ export const FailEncouragement = ({ visible, correct, total, passCount, critical
           }}
         >
           <SadFace />
-          <Text className="text-center text-2xl font-bold text-slate-900">Bạn đã thi trượt</Text>
+          <Text className="text-center text-2xl font-bold text-slate-800">Bạn đã thi trượt</Text>
           <Text className="text-center text-lg font-semibold text-sky-700">Ôn tập thêm nhé!</Text>
           <View className="items-center gap-1 rounded-2xl bg-red-50 px-4 py-2">
             <View className="flex-row items-center gap-2">

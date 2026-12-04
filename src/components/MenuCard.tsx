@@ -15,12 +15,12 @@ type Props = {
 
 export const MenuCard = ({ title, description, icon, color = COLORS.primary, badge, onPress }: Props) => {
   const card = (
-    <View className="flex-row items-center gap-3 rounded-2xl bg-white px-3 py-3.5">
+    <View className="flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-3.5">
       <View className="h-11 w-11 items-center justify-center rounded-xl" style={{ backgroundColor: `${color}1a` }}>
         <Ionicons name={icon} size={22} color={color} />
       </View>
       <View className="flex-1 gap-0.5">
-        <Text className="text-base font-semibold text-slate-900">{title}</Text>
+        <Text className="text-base font-semibold text-slate-800">{title}</Text>
         {description ? <Text className="text-sm text-slate-500">{description}</Text> : null}
       </View>
       {badge ? (

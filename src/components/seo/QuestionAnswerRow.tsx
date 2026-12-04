@@ -16,7 +16,7 @@ export const QuestionAnswerRow = ({ question, first }: { question: Question; fir
         <Text className="text-xs font-bold text-slate-600">{question.id}</Text>
       </View>
       <View className="flex-1 gap-1.5">
-        <Text className="text-base font-semibold leading-[22px] text-slate-900">{question.text}</Text>
+        <Text className="text-base font-semibold leading-[22px] text-slate-800">{question.text}</Text>
         <View className="flex-row items-start gap-1.5">
           <Ionicons name="checkmark-circle" size={16} color="#16a34a" style={{ marginTop: 3 }} />
           <Text className="flex-1 text-sm font-medium leading-[22px] text-green-800">{correctAnswer(question)}</Text>

@@ -21,7 +21,7 @@ module.exports = {
     extend: {
       colors: {
         // Same values as src/theme/colors.ts.
-        primary: { DEFAULT: '#0f766e', dark: '#115e59', light: '#ccfbf1', soft: '#f0fdfa' },
+        primary: { DEFAULT: '#2563eb', dark: '#1d4ed8', light: '#dbeafe', soft: '#eff6ff' },
         accent: { DEFAULT: '#f59e0b', dark: '#b45309', light: '#fef3c7' },
         danger: '#dc2626',
         success: '#16a34a',

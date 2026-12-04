@@ -48,7 +48,7 @@ const AllQuestionsPage = () => (
             </Text>
             {questions.map((q) => (
               <Link key={q.id} href={paths.question(q)} className="py-1 text-sm leading-6 text-slate-700">
-                <Text className="font-semibold text-slate-900">Câu {q.id}.</Text> {q.text}
+                <Text className="font-semibold text-slate-800">Câu {q.id}.</Text> {q.text}
               </Link>
             ))}
           </Card>

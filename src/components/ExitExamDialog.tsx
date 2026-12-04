@@ -48,7 +48,7 @@ export const ExitExamDialog = ({
             <View className="h-14 w-14 items-center justify-center rounded-full bg-amber-100">
               <Ionicons name={isFinish ? 'flag' : 'exit-outline'} size={28} color="#d97706" />
             </View>
-            <Text className="text-lg font-semibold text-slate-900">
+            <Text className="text-lg font-semibold text-slate-800">
               {isFinish ? 'Kết thúc bài thi?' : 'Thoát bài thi?'}
             </Text>
             <Text className="text-center text-sm text-slate-500">

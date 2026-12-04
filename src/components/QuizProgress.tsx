@@ -45,7 +45,10 @@ export const QuizProgress = ({ current, total, answered, timeLeft }: Props) => {
         )}
       </View>
       <View className="h-1.5 overflow-hidden rounded-full bg-slate-200">
-        <View className="h-1.5 rounded-full" style={{ width: `${percent}%`, backgroundColor: barColor }} />
+        <View
+          className="h-1.5 rounded-full"
+          style={{ width: `${percent}%`, backgroundColor: current === total ? COLORS.success : COLORS.accent }}
+        />
       </View>
     </View>
   );

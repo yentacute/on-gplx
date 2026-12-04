@@ -32,7 +32,7 @@ const FilterChip = ({ label, active, onPress }: { label: string; active: boolean
     <View
       className={
         'h-9 items-center justify-center rounded-full border px-3.5 ' +
-        (active ? 'border-primary bg-primary' : 'border-white bg-white')
+        (active ? 'border-primary bg-primary' : 'border-slate-200 bg-white')
       }
     >
       <Text className={'text-sm font-semibold ' + (active ? 'text-white' : 'text-slate-600')}>{label}</Text>
@@ -67,7 +67,7 @@ const SignRow = ({ sign, first, onPress }: SignRowProps) => {
         {sign.group === 'vachke' ? null : (
           <Text className="self-start rounded-md bg-primary-light px-1.5 py-0.5 text-2xs font-bold text-primary-dark">{sign.id}</Text>
         )}
-        <Text className="text-base font-semibold leading-6 text-slate-900">{name}</Text>
+        <Text className="text-base font-semibold leading-6 text-slate-800">{name}</Text>
         {sign.meaning ? (
           <Text className="text-sm leading-5 text-slate-500" numberOfLines={2}>
             {sign.meaning}
@@ -111,7 +111,7 @@ const SignsScreen = () => {
 
   return (
     <>
-      <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="gap-3 pb-6">
+      <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 pb-6">
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -132,10 +132,10 @@ const SignsScreen = () => {
 
         {visibleGroups.map(({ group, signs }) => (
           <View key={group} className="gap-2 px-4">
-            <Text role="heading" aria-level={2} className="mt-2 text-sm font-semibold text-slate-900">
+            <Text role="heading" aria-level={2} className="mt-2 text-sm font-semibold text-slate-800">
               {GROUP_LABEL[group]} ({signs.length})
             </Text>
-            <View className="overflow-hidden rounded-2xl bg-white">
+            <View className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
               {signs.map((sign, i) => (
                 <SignRow key={sign.id} sign={sign} first={i === 0} onPress={() => setSelectedId(sign.id)} />
               ))}

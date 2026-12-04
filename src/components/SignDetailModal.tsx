@@ -61,7 +61,7 @@ export const SignDetailModal = ({ sign, groupLabel, position, groupSize, onPrev,
                   <View className="self-start rounded-full bg-primary-light px-3 py-1">
                     <Text className="text-sm font-semibold text-primary">{sign.id}</Text>
                   </View>
-                  <Text className="text-xl font-bold text-slate-900">{sign.name}</Text>
+                  <Text className="text-xl font-bold text-slate-800">{sign.name}</Text>
                   {sign.meaning ? <Text className="text-base leading-6 text-slate-600">{sign.meaning}</Text> : null}
                 </View>
 

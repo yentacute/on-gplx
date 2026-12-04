@@ -17,7 +17,7 @@ import type { QuizMode } from '@/types';
 const countLabel = (count?: number) => (count === undefined ? undefined : `${count} câu`);
 
 const SectionTitle = ({ children }: { children: ReactNode }) => (
-  <Text role="heading" aria-level={2} className="mt-3 text-sm font-semibold text-slate-900">
+  <Text role="heading" aria-level={2} className="mt-3 text-sm font-semibold text-slate-800">
     {children}
   </Text>
 );
@@ -30,7 +30,7 @@ const PracticeScreen = () => {
   const startQuiz = (mode: QuizMode) => router.push({ pathname: '/quiz', params: { mode } });
 
   return (
-    <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="gap-3 p-4">
+    <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-4">
       <Pressable onPress={() => startQuiz('practice')} style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}>
         <View className="gap-3 overflow-hidden rounded-3xl bg-primary p-4">
           <View className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10" />
@@ -41,9 +41,9 @@ const PracticeScreen = () => {
               {questions ? `${questions.length} câu, làm theo thứ tự, có đáp án và giải thích` : 'Đang tải câu hỏi…'}
             </Text>
           </View>
-          <View className="flex-row items-center gap-2 self-start rounded-xl bg-white px-4 py-2.5">
-            <Ionicons name="play" size={16} color={COLORS.primary} />
-            <Text className="text-sm font-semibold text-primary">Bắt đầu ôn tập</Text>
+          <View className="flex-row items-center gap-2 self-start rounded-xl bg-accent px-4 py-2.5">
+            <Ionicons name="play" size={16} color={COLORS.ink} />
+            <Text className="text-sm font-semibold text-slate-800">Bắt đầu ôn tập</Text>
           </View>
         </View>
       </Pressable>

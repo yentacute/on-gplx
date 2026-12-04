@@ -38,9 +38,9 @@ export const QuestionCard = (props: Props) => {
   const maxImageHeight = Math.min(300, Math.round(0.33 * screenHeight));
 
   return (
-    <View className="gap-2.5 rounded-2xl bg-white p-3">
+    <View className="gap-2.5 rounded-2xl border border-slate-200 bg-white p-3">
       {question.isCritical ? <CriticalNotice /> : null}
-      <Text className="text-base font-semibold text-slate-900">{question.text}</Text>
+      <Text className="text-base font-semibold text-slate-800">{question.text}</Text>
       {images.length > 0 ? (
         <View
           className="flex-row items-center justify-center"

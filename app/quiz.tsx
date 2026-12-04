@@ -37,12 +37,12 @@ const WrongAnswers = ({ questions, picked }: { questions: Question[]; picked: Pi
   if (wrong.length === 0) return null;
   return (
     <View className="gap-3">
-      <Text className="text-base font-semibold text-slate-900">Các câu sai ({wrong.length})</Text>
+      <Text className="text-base font-semibold text-slate-800">Các câu sai ({wrong.length})</Text>
       {wrong.map((q) => {
         const choice = picked[q.id];
         return (
           <View key={q.id} className="gap-2 rounded-2xl border border-slate-200 bg-white p-3">
-            <Text className="font-semibold text-slate-900">
+            <Text className="font-semibold text-slate-800">
               Câu {q.id}. {q.text}
             </Text>
             <Text className="text-sm font-medium text-red-600">
@@ -193,7 +193,7 @@ const QuizScreen = () => {
       router.replace({ pathname: '/quiz', params: { mode: 'practice', ids: wrongQuestionIds.join(',') } });
     };
     return (
-      <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="gap-3 p-3">
+      <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
         <Stack.Screen options={{ headerRight: () => null }} />
         <ResultSummary
           result={result}
@@ -236,7 +236,7 @@ const QuizScreen = () => {
   return (
     <GestureDetector gesture={pan}>
       <View style={{ flex: 1 }}>
-        <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="gap-3 p-3">
+        <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
           {isExam ? (
             <Stack.Screen
               options={{

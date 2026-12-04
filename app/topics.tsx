@@ -13,7 +13,7 @@ const TopicsScreen = () => {
   const { data: questions } = useQuestions();
 
   return (
-    <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="gap-3 p-3">
+    <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
       <Text className="text-sm font-semibold uppercase tracking-wide text-slate-500">Chọn danh mục</Text>
       {TOPIC_META.map((topic) => {
         const count = questions?.filter((q) => q.category === topic.id).length;

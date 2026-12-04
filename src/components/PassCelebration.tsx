@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, Modal, Text, View, useWindowDimensions } from 'react-native';
 import { AppButton } from './AppButton';
 
-const CONFETTI_COLORS = ['#0f766e', '#f59e0b', '#16a34a', '#dc2626', '#7c3aed', '#ec4899', '#06b6d4'];
+const CONFETTI_COLORS = ['#2563eb', '#f59e0b', '#16a34a', '#dc2626', '#7c3aed', '#ec4899', '#06b6d4'];
 // Animated.View with percentage `left` and interpolated transforms is not supported by the native driver.
 const USE_NATIVE_DRIVER = false;
 
@@ -21,7 +21,7 @@ const makeConfetti = (): ConfettiPiece[] =>
   Array.from({ length: 40 }, (_, i) => ({
     left: 100 * Math.random(),
     size: 8 + 8 * Math.random(),
-    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length] ?? '#0f766e',
+    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length] ?? '#2563eb',
     delay: 1800 * Math.random(),
     duration: 2600 + 1800 * Math.random(),
     spin: (Math.random() > 0.5 ? 1 : -1) * (360 + 540 * Math.random()),
@@ -203,7 +203,7 @@ export const PassCelebration = ({ visible, correct, total, onClose }: Props) => 
               </View>
             </Animated.View>
           </View>
-          <Text className="text-center text-2xl font-bold text-slate-900">Chúc mừng bạn!</Text>
+          <Text className="text-center text-2xl font-bold text-slate-800">Chúc mừng bạn!</Text>
           <Text className="text-center text-lg font-semibold text-green-600">Bạn đã thi đạt</Text>
           <View className="flex-row items-center gap-2 rounded-full bg-green-50 px-4 py-2">
             <Ionicons name="checkmark-circle" size={20} color="#16a34a" />

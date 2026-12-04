@@ -38,7 +38,7 @@ type ContentPageProps = { trail: Crumb[]; jsonLd?: object[]; children: ReactNode
 
 /** Layout shared by the indexable content pages: breadcrumbs, structured data and a readable column. */
 export const ContentPage = ({ trail, jsonLd = [], children }: ContentPageProps) => (
-  <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="items-center p-3">
+  <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="items-center p-3">
     <View className="w-full max-w-[720px] gap-3">
       <Breadcrumbs trail={trail} />
       {jsonLd.map((data, i) => (
@@ -50,13 +50,13 @@ export const ContentPage = ({ trail, jsonLd = [], children }: ContentPageProps) 
 );
 
 export const PageHeading = ({ children }: { children: ReactNode }) => (
-  <Text role="heading" aria-level={1} className="text-xl font-bold leading-7 text-slate-900">
+  <Text role="heading" aria-level={1} className="text-xl font-bold leading-7 text-slate-800">
     {children}
   </Text>
 );
 
 export const SectionHeading = ({ children }: { children: ReactNode }) => (
-  <Text role="heading" aria-level={2} className="mt-2 text-base font-semibold text-slate-900">
+  <Text role="heading" aria-level={2} className="mt-2 text-base font-semibold text-slate-800">
     {children}
   </Text>
 );
@@ -101,7 +101,7 @@ export const ActionLink = ({ href, label, primary = false }: { href: Href; label
 
 /** Non-heading header title: these pages put their <h1> in the body. */
 export const PlainHeaderTitle = ({ text }: { text: string }) => (
-  <Text numberOfLines={1} className="text-[18px] font-semibold text-slate-900">
+  <Text numberOfLines={1} className="text-[18px] font-semibold text-slate-800">
     {text}
   </Text>
 );
@@ -118,7 +118,7 @@ export const NavList = ({ items }: { items: NavItem[] }) => (
           className={'flex-row items-center gap-3 px-4 py-3 ' + (i === 0 ? '' : 'border-t border-slate-100')}
         >
           <View className="flex-1 gap-0.5">
-            <Text className="text-base font-semibold leading-5 text-slate-900">{item.title}</Text>
+            <Text className="text-base font-semibold leading-5 text-slate-800">{item.title}</Text>
             {item.subtitle ? <Text className="text-sm text-slate-500">{item.subtitle}</Text> : null}
           </View>
           {item.badge ? (

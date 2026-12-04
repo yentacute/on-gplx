@@ -9,7 +9,7 @@ import { useSettings } from '@/store/settings';
 import { COLORS } from '@/theme/colors';
 
 const SectionTitle = ({ children }: { children: ReactNode }) => (
-  <Text role="heading" aria-level={2} className="mt-3 text-sm font-semibold text-slate-900">{children}</Text>
+  <Text role="heading" aria-level={2} className="mt-3 text-sm font-semibold text-slate-800">{children}</Text>
 );
 
 const ProfileScreen = () => {
@@ -18,7 +18,7 @@ const ProfileScreen = () => {
   const resetProgress = useResetProgress();
 
   return (
-    <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="gap-3 p-4">
+    <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-4">
       <View className="flex-row items-center gap-3 overflow-hidden rounded-3xl bg-primary p-4">
         <View className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10" />
         <View className="h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
