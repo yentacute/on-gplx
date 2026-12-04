@@ -1,51 +1,65 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Text, View } from 'react-native';
-import { formatTime } from '@/lib/exam';
+import type { LucideIcon } from 'lucide-react-native';
+import { View } from 'react-native';
+import { Txt } from '@/components/ui';
+
+export type QuizStat = { icon: LucideIcon; color: string; value: string; label: string };
 
 type Props = {
   current: number;
   total: number;
-  answered: number;
-  /** Seconds left; only set during an exam. */
-  timeLeft?: number;
+  /** Question ids answered so far, by position: green segments. */
+  answeredAt: boolean[];
+  stats: QuizStat[];
 };
 
-const LOW_TIME_SEC = 120;
+/** Short quizzes show one segment per question; long ones a single bar. */
+const MAX_SEGMENTS = 45;
 
-export const QuizProgress = ({ current, total, answered, timeLeft }: Props) => {
-  const percent = Math.round((current / total) * 100);
-  const barColor = current === total ? '#16a34a' : '#2563eb';
-  const timeColor = timeLeft !== undefined && timeLeft <= LOW_TIME_SEC ? '#dc2626' : '#334155';
-
-  return (
-    <View className="gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2">
-      <View className="flex-row items-center justify-between">
-        <View className="flex-row items-baseline gap-1">
-          <Text className="text-base font-bold" style={{ color: barColor }}>
-            {current}
-          </Text>
-          <Text className="text-xs text-slate-400">/ {total} câu</Text>
-          <Text className="ml-1 text-xs text-slate-500">· đã làm {answered}</Text>
+/** Segmented progress with "12/30", then a light-blue strip of three figures. */
+export const QuizProgress = ({ current, total, answeredAt, stats }: Props) => (
+  <View className="gap-3">
+    <View className="flex-row items-center gap-2.5">
+      {total <= MAX_SEGMENTS ? (
+        <View
+          className="flex-1 flex-row gap-0.5"
+          role="progressbar"
+          aria-valuenow={current}
+          aria-valuemin={1}
+          aria-valuemax={total}
+        >
+          {Array.from({ length: total }, (_, i) => (
+            <View
+              key={i}
+              className={`h-1.5 flex-1 rounded-full ${
+                i === current - 1 ? 'bg-primary' : answeredAt[i] ? 'bg-green-500' : 'bg-slate-200'
+              }`}
+            />
+          ))}
         </View>
-        {timeLeft !== undefined ? (
-          <View
-            className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
-            style={{ backgroundColor: `${timeColor}14` }}
-          >
-            <Ionicons name="time-outline" size={14} color={timeColor} />
-            <Text className="text-xs font-bold" style={{ color: timeColor, fontVariant: ['tabular-nums'] }}>
-              {formatTime(timeLeft)}
-            </Text>
-          </View>
-        ) : (
-          <Text className="text-xs font-bold" style={{ color: barColor }}>
-            {percent}%
-          </Text>
-        )}
-      </View>
-      <View className="h-1.5 overflow-hidden rounded-full bg-slate-200">
-        <View className="h-1.5 rounded-full" style={{ width: `${percent}%`, backgroundColor: barColor }} />
-      </View>
+      ) : (
+        <View className="h-1.5 flex-1 flex-row overflow-hidden rounded-full bg-slate-200" role="progressbar">
+          <View className="bg-green-500" style={{ width: `${(answeredAt.filter(Boolean).length / total) * 100}%` }} />
+        </View>
+      )}
+      <Txt className="text-xs font-semibold text-slate-700">
+        {current}/{total}
+      </Txt>
     </View>
-  );
-};
+    <View className="flex-row rounded-xl bg-primary-soft px-1 py-1.5">
+      {stats.map(({ icon: Icon, color, value, label }, i) => (
+        <View
+          key={label}
+          className={`flex-1 flex-row items-center justify-center gap-1.5 ${i < stats.length - 1 ? 'border-r border-blue-100' : ''}`}
+        >
+          <Icon size={18} color={color} strokeWidth={2} />
+          <View>
+            <Txt className="text-sm font-semibold" style={{ fontVariant: ['tabular-nums'] }}>
+              {value}
+            </Txt>
+            <Txt className="text-xs text-slate-500">{label}</Txt>
+          </View>
+        </View>
+      ))}
+    </View>
+  </View>
+);

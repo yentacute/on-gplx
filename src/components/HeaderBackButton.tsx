@@ -1,5 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { ChevronLeft } from 'lucide-react-native';
 import { Platform, Pressable } from 'react-native';
 
 export const HeaderBackButton = () => {
@@ -10,11 +10,10 @@ export const HeaderBackButton = () => {
       hitSlop={12}
       accessibilityRole="button"
       accessibilityLabel="Quay lại"
-      className="pr-3"
       // The web header puts headerLeft flush to the edge; native headers already inset it.
-      style={{ marginLeft: Platform.OS === 'web' ? 12 : 0 }}
+      className={`h-11 w-11 items-center justify-center ${Platform.OS === 'web' ? 'ml-1.5' : '-ml-2'}`}
     >
-      <Ionicons name="arrow-back" size={24} color="#0f172a" />
+      <ChevronLeft size={26} color="#1e293b" strokeWidth={2.5} />
     </Pressable>
   );
 };
