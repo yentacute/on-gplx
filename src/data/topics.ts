@@ -15,12 +15,13 @@ export type TopicMeta = {
 };
 
 const PALETTE: { icon: IconName; color: string }[] = [
-  { icon: 'book', color: '#2563eb' },
-  { icon: 'heart', color: '#db2777' },
-  { icon: 'car-sport', color: '#0891b2' },
+  // One color for every chapter (the app's main teal); the icon tells chapters apart.
+  { icon: 'book', color: '#0f766e' },
+  { icon: 'heart', color: '#0f766e' },
+  { icon: 'car-sport', color: '#0f766e' },
   { icon: 'construct', color: '#0f766e' },
-  { icon: 'warning', color: '#ea580c' },
-  { icon: 'git-merge', color: '#7c3aed' },
+  { icon: 'warning', color: '#0f766e' },
+  { icon: 'git-merge', color: '#0f766e' },
 ];
 
 export const TOPIC_META: TopicMeta[] = [...new Set(QUESTIONS.map((q) => q.category))].map((category, index) => {

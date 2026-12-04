@@ -11,6 +11,7 @@ import { LANDING_CLASSES } from '@/seo/catalog';
 import { LinkChips } from '@/components/seo/ContentPage';
 import { WebOnly } from '@/components/seo/WebOnly';
 import { useSettings } from '@/store/settings';
+import { COLORS } from '@/theme/colors';
 import type { Exam, ExamDraft, ExamReveal, ExamRules, ExamScore } from '@/types';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -23,7 +24,7 @@ const REVEAL_OPTIONS: RevealOption[] = [
 ];
 
 const SectionTitle = ({ children }: { children: string }) => (
-  <Text role="heading" aria-level={2} className="mt-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{children}</Text>
+  <Text role="heading" aria-level={2} className="mt-3 text-sm font-semibold text-slate-900">{children}</Text>
 );
 
 /** Small icon + value pill in the hero, e.g. "30 câu". */
@@ -80,7 +81,7 @@ const RevealChoice = ({
     <Ionicons
       name={selected ? 'radio-button-on' : 'radio-button-off'}
       size={22}
-      color={selected ? '#2563eb' : '#cbd5e1'}
+      color={selected ? COLORS.primary : COLORS.lineStrong}
     />
   </Pressable>
 );
@@ -110,7 +111,7 @@ const StartExamDialog = ({
       <Pressable onPress={() => {}} className="w-full max-w-[380px] gap-4 rounded-3xl bg-white p-5">
         <View className="flex-row items-center gap-3">
           <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary-light">
-            <Ionicons name={examId === undefined ? 'shuffle' : 'document-text'} size={24} color="#2563eb" />
+            <Ionicons name={examId === undefined ? 'shuffle' : 'document-text'} size={24} color={COLORS.primary} />
           </View>
           <View className="flex-1">
             <Text className="text-lg font-semibold text-slate-900">
@@ -147,11 +148,17 @@ const StartExamDialog = ({
   </Modal>
 );
 
-const examStatus = (score?: ExamScore, draft?: ExamDraft) => {
-  if (draft) return { text: `⏱ ${formatTime(draft.remainingSec)}`, color: '#2563eb', tint: '#eff6ff' };
-  if (!score) return { text: 'Chưa làm', color: '#64748b', tint: '#ffffff' };
-  if (score.passed) return { text: `${score.correct}/${score.total} Đạt`, color: '#16a34a', tint: '#f0fdf4' };
-  return { text: `${score.correct}/${score.total} Trượt`, color: '#dc2626', tint: '#fef2f2' };
+type TileStatus = { text: string; color: string; tint: string; border: string };
+
+const examStatus = (score?: ExamScore, draft?: ExamDraft): TileStatus => {
+  if (draft) {
+    return { text: `⏱ ${formatTime(draft.remainingSec)}`, color: COLORS.primary, tint: COLORS.primarySoft, border: COLORS.primary };
+  }
+  if (!score) return { text: 'Chưa làm', color: COLORS.faint, tint: COLORS.surface, border: COLORS.surface };
+  if (score.passed) {
+    return { text: `Đạt ${score.correct}/${score.total}`, color: COLORS.success, tint: COLORS.successLight, border: '#bbf7d0' };
+  }
+  return { text: `Trượt ${score.correct}/${score.total}`, color: COLORS.danger, tint: COLORS.dangerLight, border: '#fecaca' };
 };
 
 const ExamTile = ({
@@ -167,25 +174,21 @@ const ExamTile = ({
 }) => {
   const status = examStatus(score, draft);
   return (
-    <View style={{ width: '25%', paddingHorizontal: 5, paddingVertical: 5 }}>
+    <View style={{ width: '25%', padding: 4 }}>
       <Pressable
         onPress={onPress}
+        accessibilityLabel={`Đề số ${exam.id}, ${status.text}`}
         style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] })}
       >
         <View
-          className="items-center gap-0.5 rounded-2xl border px-0.5 py-2.5"
-          style={{
-            borderColor: status.color === '#64748b' ? '#e2e8f0' : `${status.color}55`,
-            backgroundColor: status.tint,
-          }}
+          className="items-center rounded-2xl border-2 px-1 pb-2 pt-1.5"
+          style={{ borderColor: status.border, backgroundColor: status.tint }}
         >
-          <Text className="text-base font-semibold text-slate-900">Đề {exam.id}</Text>
-          <Text
-            className="text-xs font-semibold"
-            style={{ color: status.color }}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-          >
+          <Text className="text-2xs font-medium text-slate-400">Đề</Text>
+          <Text className="text-xl font-bold text-slate-900" style={{ fontVariant: ['tabular-nums'] }}>
+            {exam.id}
+          </Text>
+          <Text className="text-2xs font-semibold" style={{ color: status.color }} numberOfLines={1}>
             {status.text}
           </Text>
         </View>
@@ -223,24 +226,24 @@ const ExamScreen = () => {
   const hasDraft = nextExam ? Boolean(draftOf(nextExam)) : false;
 
   return (
-    <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
-      <View className="gap-3 rounded-2xl bg-primary p-4">
-        <View className="flex-row items-start justify-between gap-2">
-          <View className="flex-1 gap-0.5">
-            <Text className="text-xl font-semibold text-white">Thi thử lý thuyết</Text>
-            <Text className="text-sm text-white/80">
-              Hạng {licenseClass} · {exams.length} đề · sai câu điểm liệt là trượt
-            </Text>
+    <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="gap-3 p-4">
+      <View className="gap-4 overflow-hidden rounded-3xl bg-primary p-4">
+        <View className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
+        <View className="flex-row items-end justify-between gap-3">
+          <View className="flex-1 gap-1">
+            <Text className="text-sm font-medium text-white/80">Hạng {licenseClass} · {exams.length} đề</Text>
+            <Text className="text-2xl font-bold text-white">Thi thử lý thuyết</Text>
           </View>
           <View className="items-end">
-            <Text className="text-xl font-bold text-white">
-              {passedCount}/{exams.length}
+            <Text className="text-2xl font-bold text-white" style={{ fontVariant: ['tabular-nums'] }}>
+              {passedCount}
+              <Text className="text-base font-semibold text-white/70">/{exams.length}</Text>
             </Text>
             <Text className="text-xs text-white/80">đề đã đạt</Text>
           </View>
         </View>
-        <View className="h-1.5 overflow-hidden rounded-full bg-white/20">
-          <View className="h-full rounded-full bg-white" style={{ width: `${(passedCount / exams.length) * 100}%` }} />
+        <View className="h-2 overflow-hidden rounded-full bg-white/20">
+          <View className="h-full rounded-full bg-accent" style={{ width: `${(passedCount / exams.length) * 100}%` }} />
         </View>
         <View className="flex-row flex-wrap gap-2">
           <HeroFact icon="document-text" text={`${classRules.questionCount} câu`} />
@@ -251,23 +254,27 @@ const ExamScreen = () => {
           <AppButton
             variant="light"
             icon="play"
-            label={hasDraft ? `Tiếp tục làm · Đề số ${nextExam.id}` : `Bắt đầu thi thử · Đề số ${nextExam.id}`}
+            label={hasDraft ? `Tiếp tục đề số ${nextExam.id}` : `Bắt đầu đề số ${nextExam.id}`}
             onPress={() => openExam(nextExam.id)}
           />
         ) : null}
+      </View>
+
+      <View className="flex-row items-center gap-2 rounded-xl bg-red-50 px-3 py-2">
+        <Ionicons name="warning" size={16} color={COLORS.danger} />
+        <Text className="flex-1 text-xs text-red-800">Sai câu điểm liệt là trượt, dù đủ điểm.</Text>
       </View>
 
       <MenuCard
         title="Đề ngẫu nhiên"
         description="Mỗi lần một đề mới"
         icon="shuffle"
-        color="#7c3aed"
         badge={`${classRules.durationSec / 60} phút`}
         onPress={() => openExam()}
       />
 
       <SectionTitle>Danh sách đề thi</SectionTitle>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5, marginVertical: -5 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', margin: -4 }}>
         {exams.map((exam) => (
           <ExamTile
             key={exam.id}

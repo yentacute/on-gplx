@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { Text, View } from 'react-native';
 import type { ExamResult } from '@/types';
 import { AppButton } from './AppButton';
+import { COLORS } from '@/theme/colors';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -35,7 +36,7 @@ type Props = {
 };
 
 const headerFor = (isExam: boolean, passed: boolean): { title: string; subtitle: string; icon: IconName; color: string } => {
-  if (!isExam) return { title: 'Hoàn thành', subtitle: 'Bạn đã làm hết các câu', icon: 'ribbon', color: '#2563eb' };
+  if (!isExam) return { title: 'Hoàn thành', subtitle: 'Bạn đã làm hết các câu', icon: 'ribbon', color: COLORS.primary };
   if (passed) {
     return { title: 'ĐẠT', subtitle: 'Chúc mừng, bạn đã vượt qua đề thi', icon: 'checkmark-circle', color: '#16a34a' };
   }
@@ -108,13 +109,13 @@ export const ResultSummary = ({ result, answered, isExam, timeText, timedOut, on
           <View className="flex-row flex-wrap justify-center gap-2">
             {result.criticalFailed ? <Chip icon="alert-circle" text="Sai câu điểm liệt" color="#dc2626" /> : null}
             {result.passed || result.criticalFailed ? null : (
-              <Chip icon="trending-down" text={`Thiếu ${result.passCount - result.correct} câu để đạt`} color="#ea580c" />
+              <Chip icon="trending-down" text={`Thiếu ${result.passCount - result.correct} câu để đạt`} color={COLORS.accentDark} />
             )}
             {timeText ? (
               <Chip
                 icon={timedOut ? 'alarm' : 'time-outline'}
                 text={timeText}
-                color={timedOut ? '#dc2626' : '#2563eb'}
+                color={timedOut ? COLORS.danger : COLORS.primary}
               />
             ) : null}
           </View>

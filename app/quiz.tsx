@@ -193,7 +193,7 @@ const QuizScreen = () => {
       router.replace({ pathname: '/quiz', params: { mode: 'practice', ids: wrongQuestionIds.join(',') } });
     };
     return (
-      <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
+      <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="gap-3 p-3">
         <Stack.Screen options={{ headerRight: () => null }} />
         <ResultSummary
           result={result}
@@ -236,7 +236,7 @@ const QuizScreen = () => {
   return (
     <GestureDetector gesture={pan}>
       <View style={{ flex: 1 }}>
-        <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
+        <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="gap-3 p-3">
           {isExam ? (
             <Stack.Screen
               options={{

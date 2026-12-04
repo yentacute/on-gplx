@@ -46,7 +46,7 @@ const FONTS = {
 const backButton = () => <HeaderBackButton />;
 
 /** Page background behind every screen, so wide web layouts show the same slate-50 at the sides. */
-const THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: '#f8fafc' } };
+const THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: '#f1f5f9' } };
 
 /** Shared look for stack headers, matching the tab headers: centered 17px semibold title. */
 const STACK_SCREEN_OPTIONS = {

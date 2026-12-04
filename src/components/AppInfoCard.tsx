@@ -40,7 +40,7 @@ export const AppInfoCard = () => {
   const appVersion = Constants.expoConfig?.version;
 
   return (
-    <View className="rounded-2xl border border-slate-200 bg-white p-4">
+    <View className="rounded-2xl bg-white p-4">
       <View className="flex-row items-center gap-2 border-b border-slate-100 pb-3">
         <Ionicons name="information-circle-outline" size={20} color="#0f172a" />
         <Text className="text-base font-semibold text-slate-900">Thông tin ứng dụng</Text>

@@ -2,13 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BUTTON_HEIGHT } from './constants';
+import { COLORS } from '@/theme/colors';
 
-const PRIMARY = '#2563eb';
+const PRIMARY = COLORS.primary;
 
 type Props = {
   label: string;
   onPress?: () => void;
-  /** primary: filled blue · secondary: outlined · light: white on a colored background */
+  /** primary: filled teal · secondary: outlined · light: white on a colored background */
   variant?: 'primary' | 'secondary' | 'light';
   icon?: ComponentProps<typeof Ionicons>['name'];
   disabled?: boolean;

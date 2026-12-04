@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 import { formatTime } from '@/lib/exam';
+import { COLORS } from '@/theme/colors';
 
 type Props = {
   current: number;
@@ -14,7 +15,7 @@ const LOW_TIME_SEC = 120;
 
 export const QuizProgress = ({ current, total, answered, timeLeft }: Props) => {
   const percent = Math.round((current / total) * 100);
-  const barColor = current === total ? '#16a34a' : '#2563eb';
+  const barColor = current === total ? COLORS.success : COLORS.primary;
   const timeColor = timeLeft !== undefined && timeLeft <= LOW_TIME_SEC ? '#dc2626' : '#334155';
 
   return (

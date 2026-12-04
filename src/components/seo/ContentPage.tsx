@@ -38,7 +38,7 @@ type ContentPageProps = { trail: Crumb[]; jsonLd?: object[]; children: ReactNode
 
 /** Layout shared by the indexable content pages: breadcrumbs, structured data and a readable column. */
 export const ContentPage = ({ trail, jsonLd = [], children }: ContentPageProps) => (
-  <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="items-center p-3">
+  <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="items-center p-3">
     <View className="w-full max-w-[720px] gap-3">
       <Breadcrumbs trail={trail} />
       {jsonLd.map((data, i) => (

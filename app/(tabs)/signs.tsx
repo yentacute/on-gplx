@@ -11,6 +11,7 @@ import { SIGN_IMAGES } from '@/data/signImages';
 import { signLabel } from '@/seo/catalog';
 import { routeMetadata } from '@/seo/pages';
 import { paths } from '@/seo/slugs';
+import { COLORS } from '@/theme/colors';
 import type { SignGroup, TrafficSign } from '@/types';
 
 const GROUP_LABEL = SIGN_GROUP_LABEL;
@@ -31,10 +32,10 @@ const FilterChip = ({ label, active, onPress }: { label: string; active: boolean
     <View
       className={
         'h-9 items-center justify-center rounded-full border px-3.5 ' +
-        (active ? 'border-primary bg-primary' : 'border-slate-200 bg-white')
+        (active ? 'border-primary bg-primary' : 'border-white bg-white')
       }
     >
-      <Text className={'text-sm font-semibold ' + (active ? 'text-white' : 'text-slate-700')}>{label}</Text>
+      <Text className={'text-sm font-semibold ' + (active ? 'text-white' : 'text-slate-600')}>{label}</Text>
     </View>
   </Pressable>
 );
@@ -56,15 +57,15 @@ const SignRow = ({ sign, first, onPress }: SignRowProps) => {
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => ({ backgroundColor: pressed ? '#f8fafc' : '#ffffff' })}
+      style={({ pressed }) => ({ backgroundColor: pressed ? COLORS.primarySoft : COLORS.surface })}
       className={'flex-row items-center gap-3 px-3 py-3 ' + (first ? '' : 'border-t border-slate-100')}
     >
-      <View className="h-16 w-16 items-center justify-center rounded-xl bg-slate-50 p-1.5">
+      <View className="h-16 w-16 items-center justify-center rounded-xl bg-slate-100 p-1.5">
         {image ? <SeoImage source={image} alt={signLabel(sign)} aspectRatio={1} maxHeight={52} lazy /> : null}
       </View>
       <View className="flex-1 gap-0.5">
         {sign.group === 'vachke' ? null : (
-          <Text className="text-xs font-semibold text-primary">{sign.id}</Text>
+          <Text className="self-start rounded-md bg-primary-light px-1.5 py-0.5 text-2xs font-bold text-primary-dark">{sign.id}</Text>
         )}
         <Text className="text-base font-semibold leading-6 text-slate-900">{name}</Text>
         {sign.meaning ? (
@@ -73,7 +74,7 @@ const SignRow = ({ sign, first, onPress }: SignRowProps) => {
           </Text>
         ) : null}
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#cbd5e1" />
+      <Ionicons name="chevron-forward" size={18} color={COLORS.lineStrong} />
     </Pressable>
   );
 };
@@ -110,11 +111,11 @@ const SignsScreen = () => {
 
   return (
     <>
-      <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 pb-6">
+      <ScrollView className="flex-1 bg-slate-100" contentContainerClassName="gap-3 pb-6">
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-2 px-3 pt-3"
+          contentContainerClassName="gap-2 px-4 pt-4"
         >
           <FilterChip label={`Tất cả · ${data.length}`} active={filter === 'all'} onPress={() => setFilter('all')} />
           {signsByGroup.map(({ group, signs }) =>
@@ -130,11 +131,11 @@ const SignsScreen = () => {
         </ScrollView>
 
         {visibleGroups.map(({ group, signs }) => (
-          <View key={group} className="gap-2 px-3">
-            <Text role="heading" aria-level={2} className="mt-1 text-sm font-semibold uppercase tracking-wide text-slate-500">
+          <View key={group} className="gap-2 px-4">
+            <Text role="heading" aria-level={2} className="mt-2 text-sm font-semibold text-slate-900">
               {GROUP_LABEL[group]} ({signs.length})
             </Text>
-            <View className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <View className="overflow-hidden rounded-2xl bg-white">
               {signs.map((sign, i) => (
                 <SignRow key={sign.id} sign={sign} first={i === 0} onPress={() => setSelectedId(sign.id)} />
               ))}

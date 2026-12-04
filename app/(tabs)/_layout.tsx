@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useResetProgress } from '@/hooks/useResetProgress';
 import { WEB_COLUMN } from '@/theme/layout';
+import { COLORS } from '@/theme/colors';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -54,7 +55,7 @@ const TabIcon = ({ name, focused, color }: { name: IconName; focused: boolean; c
       borderRadius: 15,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: focused ? '#dbeafe' : 'transparent',
+      backgroundColor: focused ? COLORS.primaryLight : 'transparent',
     }}
   >
     <Ionicons name={name} size={22} color={color} />
@@ -70,7 +71,7 @@ const ResetButton = () => {
       hitSlop={8}
       style={{ marginRight: 12, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Ionicons name="trash-outline" size={22} color="#dc2626" />
+      <Ionicons name="trash-outline" size={21} color={COLORS.faint} />
     </Pressable>
   );
 };
@@ -83,8 +84,8 @@ const TabsLayout = () => {
         headerTitleAlign: 'center',
         sceneStyle: WEB_COLUMN,
         headerRight: () => <ResetButton />,
-        tabBarActiveTintColor: '#2563eb',
-        tabBarInactiveTintColor: '#64748b',
+        tabBarActiveTintColor: COLORS.primary,
+        tabBarInactiveTintColor: COLORS.muted,
         tabBarStyle: {
           height: 64 + insets.bottom,
           paddingTop: 6,
@@ -111,7 +112,7 @@ const TabsLayout = () => {
               <TabIcon
                 name={focused ? activeIcon : icon}
                 focused={focused}
-                color={typeof color === 'string' ? color : '#64748b'}
+                color={typeof color === 'string' ? color : COLORS.muted}
               />
             ),
           }}

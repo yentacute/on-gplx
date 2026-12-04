@@ -1,20 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { COLORS } from '@/theme/colors';
 
 type Props = {
   title: string;
   description?: string;
   icon: ComponentProps<typeof Ionicons>['name'];
-  color: string;
+  /** Icon and badge color; defaults to the app's main color. Use red/amber only when the item means a warning. */
+  color?: string;
   badge?: string;
   onPress?: () => void;
 };
 
-export const MenuCard = ({ title, description, icon, color, badge, onPress }: Props) => {
+export const MenuCard = ({ title, description, icon, color = COLORS.primary, badge, onPress }: Props) => {
   const card = (
-    <View className="flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3">
-      <View className="h-10 w-10 items-center justify-center rounded-full" style={{ backgroundColor: `${color}1a` }}>
+    <View className="flex-row items-center gap-3 rounded-2xl bg-white px-3 py-3.5">
+      <View className="h-11 w-11 items-center justify-center rounded-xl" style={{ backgroundColor: `${color}1a` }}>
         <Ionicons name={icon} size={22} color={color} />
       </View>
       <View className="flex-1 gap-0.5">
@@ -28,7 +30,7 @@ export const MenuCard = ({ title, description, icon, color, badge, onPress }: Pr
           </Text>
         </View>
       ) : null}
-      {onPress ? <Ionicons name="chevron-forward" size={20} color="#94a3b8" /> : null}
+      {onPress ? <Ionicons name="chevron-forward" size={20} color={COLORS.lineStrong} /> : null}
     </View>
   );
 
