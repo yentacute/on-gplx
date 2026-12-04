@@ -1,3 +1,4 @@
+import { knowledgeBySlug } from '@/data/knowledge';
 import type { LicenseClassId, Question, TrafficSign } from '@/types';
 
 /** Lowercase ASCII slug: "Biển báo P.103a" → "bien-bao-p-103a". */
@@ -37,6 +38,7 @@ export const paths = {
   licenseClass: (id: string) => `/thi-thu/hang-${id.toLowerCase()}`,
   critical: '/cau-diem-liet',
   allQuestions: '/600-cau-hoi',
+  knowledge: (slug: string) => `/kien-thuc/${slug}`,
 } as const;
 
 /** Short header text for each content route, from its route params. */
@@ -53,6 +55,8 @@ export const contentHeaderTitle = (routeName: string, params: Record<string, unk
       return `Hạng ${param.replace(/^hang-/, '').toUpperCase()}`;
     case 'cau-diem-liet':
       return 'Câu điểm liệt';
+    case 'kien-thuc/[slug]':
+      return knowledgeBySlug(param)?.short ?? 'Kiến thức';
     default:
       return '600 câu hỏi';
   }
