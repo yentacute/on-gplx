@@ -118,9 +118,16 @@ const QuizScreen = () => {
     }
   }, [hydrated, examKey]);
 
+  // Practice saves each answer as it is picked (see onSelect); an exam saves them all when it ends.
+  // Only answered questions count, so skipped ones don't land in "Câu đã sai".
+  const recordAnswers = () => {
+    const answered = questions.filter((q) => picked[q.id] !== undefined);
+    addWrong(answered.filter((q) => picked[q.id] !== q.answer).map((q) => q.id));
+    removeWrong(answered.filter((q) => picked[q.id] === q.answer).map((q) => q.id));
+  };
+
   const submit = (reason: 'submit' | 'timeout' = 'submit') => {
-    addWrong(questions.filter((q) => picked[q.id] !== q.answer).map((q) => q.id));
-    removeWrong(questions.filter((q) => picked[q.id] === q.answer).map((q) => q.id));
+    if (isExam) recordAnswers();
     const result = gradeExam(questions, picked, passCount);
     if (examKey !== undefined) {
       saveExamScore(examKey, { correct: result.correct, total: result.total, passed: result.passed });
@@ -269,6 +276,8 @@ const QuizScreen = () => {
             onSelect={(choice) => {
               if (swipingRef.current) return;
               setPicked((p) => ({ ...p, [question.id]: choice }));
+              // Save right away: learners often leave practice without reaching "Nộp bài".
+              if (!isExam) (choice === question.answer ? removeWrong : addWrong)([question.id]);
             }}
           />
           <HintBox
