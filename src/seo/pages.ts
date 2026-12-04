@@ -1,3 +1,4 @@
+import { knowledgeBySlug } from '@/data/knowledge';
 import type { GenerateMetadataFunction, Metadata } from 'expo-server';
 import { SIGN_GROUP_LABEL } from '@/data/signGroups';
 import {
@@ -126,6 +127,11 @@ const dynamicSeo = (pathname: string): PageSeo | undefined => {
           160,
         ),
       };
+    }
+    case 'kien-thuc': {
+      const topic = knowledgeBySlug(slug);
+      if (!topic) return undefined;
+      return { title: `${topic.title} – ghi nhớ khi thi GPLX`, description: clip(`${topic.title}: ${topic.intro}`, 160) };
     }
     case 'thi-thu': {
       const c = classBySlug(slug);

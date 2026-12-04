@@ -56,7 +56,7 @@ const STACK_SCREEN_OPTIONS = {
 };
 
 /** Indexable content pages. Each sets its own header title. */
-const CONTENT_SCREENS = ['cau-hoi/[id]', 'bien-bao/[id]', 'chuong/[slug]', 'thi-thu/[slug]', 'cau-diem-liet', '600-cau-hoi'];
+const CONTENT_SCREENS = ['cau-hoi/[id]', 'bien-bao/[id]', 'chuong/[slug]', 'thi-thu/[slug]', 'cau-diem-liet', '600-cau-hoi', 'kien-thuc/[slug]'];
 
 // Head tags only render inside a focused screen, so each screen gets them here.
 const withRouteSeo = ({ children }: { children: ReactNode }) => (

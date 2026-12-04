@@ -106,6 +106,8 @@ const TabsLayout = () => {
           name={name}
           options={{
             title,
+            // The home screen draws its own full-bleed header.
+            headerShown: name !== 'index',
             headerTitle: () => <HeaderTitle text={heading} isPageTitle={headingIsPageTitle} />,
             tabBarIcon: ({ color, focused }) => (
               <TabIcon
