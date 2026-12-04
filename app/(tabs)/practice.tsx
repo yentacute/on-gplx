@@ -14,7 +14,7 @@ import {
   RotateCcw,
   Target,
   TriangleAlert,
-} from 'lucide-react-native';
+} from '@/components/ui/icons';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useQuestions } from '@/api/queries';

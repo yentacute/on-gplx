@@ -1,4 +1,4 @@
-import { Lightbulb } from 'lucide-react-native';
+import { Lightbulb } from '@/components/ui/icons';
 import { Pressable, View } from 'react-native';
 import { Txt } from '@/components/ui';
 import { getHint } from '@/lib/hint';

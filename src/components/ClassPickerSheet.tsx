@@ -1,4 +1,4 @@
-import { Check, CarFront, Scooter, X } from 'lucide-react-native';
+import { CarFront, Check, Moped, X } from '@/components/ui/icons';
 import { useEffect, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,7 +13,7 @@ import type { LicenseClass, LicenseClassId, LicenseGroup } from '@/types';
 const GROUP_OF = (id: LicenseClassId): LicenseGroup => LICENSE_CLASSES.find((c) => c.id === id)?.group ?? 'car';
 
 const GroupTab = ({ group, active, onPress }: { group: LicenseGroup; active: boolean; onPress: () => void }) => {
-  const Icon = group === 'car' ? CarFront : Scooter;
+  const Icon = group === 'car' ? CarFront : Moped;
   return (
     <Pressable
       onPress={onPress}
@@ -39,8 +39,9 @@ const ClassRow = ({ item, selected, onPress }: { item: LicenseClass; selected: b
       selected ? 'border-primary bg-primary-soft' : 'border-slate-200 bg-white'
     }`}
   >
-    <View className="h-11 w-[72px] items-center justify-center rounded-xl bg-slate-100">
-      <Image source={VEHICLE_IMAGES[item.id]} resizeMode="contain" className="h-11 w-[68px]" />
+    <View className="h-11 w-[72px] items-center justify-center overflow-hidden rounded-xl bg-slate-100">
+      {/* Image size as a style: NativeWind width/height classes are not applied to Image on web. */}
+      <Image source={VEHICLE_IMAGES[item.id]} resizeMode="contain" style={{ width: 68, height: 42 }} />
     </View>
     <View
       className={`h-7 min-w-[28px] items-center justify-center rounded-lg px-1 ${selected ? 'bg-primary' : 'bg-primary-light'}`}

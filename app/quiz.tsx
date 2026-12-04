@@ -9,7 +9,7 @@ import {
   Flag,
   Target,
   Timer,
-} from 'lucide-react-native';
+} from '@/components/ui/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

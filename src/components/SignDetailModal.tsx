@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { ChevronLeft, ChevronRight, ImageOff, Layers, Play, Target } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, ImageOff, Layers, Play, Target } from '@/components/ui/icons';
 import { Image, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, IconBox, ProgressBar, Txt } from '@/components/ui';
@@ -123,14 +123,14 @@ export const SignDetailModal = ({ sign, groupLabel, position, groupSize, onPrev,
             className="flex-row items-center gap-3 rounded-t-[22px] bg-white px-[18px] pt-3 shadow-bar"
             style={{ paddingBottom: Math.max(insets.bottom, 12) + 8 }}
           >
-            <Button className="flex-1" pill variant="outline" icon={ChevronLeft} label="Biển trước" disabled={!onPrev} onPress={onPrev} />
-            <View className="w-[72px] items-center gap-1.5">
+            <Button className="flex-1" pill variant="outline" icon={ChevronLeft} label="Trước" disabled={!onPrev} onPress={onPrev} />
+            <View className="w-14 items-center gap-1.5">
               <Txt className="text-sm font-semibold" style={{ fontVariant: ['tabular-nums'] }}>
                 {position} / {groupSize}
               </Txt>
               <ProgressBar value={groupSize ? position / groupSize : 0} className="h-[5px] w-full bg-slate-200" />
             </View>
-            <Button className="flex-1" pill label="Biển sau" trailingIcon={ChevronRight} disabled={!onNext} onPress={onNext} />
+            <Button className="flex-1" pill label="Tiếp" trailingIcon={ChevronRight} disabled={!onNext} onPress={onNext} />
           </View>
         </View>
       ) : null}

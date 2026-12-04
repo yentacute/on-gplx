@@ -1,4 +1,4 @@
-import { Car, HeartHandshake, type LucideIcon, Route, Scale, TrafficCone, Wrench } from 'lucide-react-native';
+import { Car, HeartHandshake, type LucideIcon, Route, Scale, TrafficCone, Wrench } from '@/components/ui/icons';
 
 export type ChapterStyle = {
   icon: LucideIcon;

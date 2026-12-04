@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, Modal, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Modal, View, useWindowDimensions } from 'react-native';
+// App text with Be Vietnam Pro by weight (see components/ui/Txt).
+import { Txt as Text } from '@/components/ui';
 import { AppButton } from './AppButton';
 
 const CONFETTI_COLORS = ['#2563eb', '#f59e0b', '#16a34a', '#dc2626', '#7c3aed', '#ec4899', '#06b6d4'];

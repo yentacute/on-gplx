@@ -14,7 +14,7 @@ import {
   Trophy,
   X,
   Zap,
-} from 'lucide-react-native';
+} from '@/components/ui/icons';
 import { Image, Modal, Pressable, ScrollView, View } from 'react-native';
 import { Button, Card, IconBox, Ring, Txt } from '@/components/ui';
 import { LICENSE_CLASSES } from '@/data/licenseClasses';

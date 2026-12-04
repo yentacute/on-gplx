@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, Modal, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Modal, Pressable, View, useWindowDimensions } from 'react-native';
+// App text with Be Vietnam Pro by weight (see components/ui/Txt).
+import { Txt as Text } from '@/components/ui';
 import { AppButton } from './AppButton';
 
 const USE_NATIVE_DRIVER = false;

@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { BookOpen, ClipboardList, House, type LucideIcon, User } from 'lucide-react-native';
+import { BookOpen, ClipboardList, House, type LucideIcon, User } from '@/components/ui/icons';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderBackButton } from '@/components/HeaderBackButton';

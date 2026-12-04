@@ -1,5 +1,7 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, Text } from 'react-native';
+import { ScrollView } from 'react-native';
+// App text with Be Vietnam Pro by weight (see components/ui/Txt).
+import { Txt as Text } from '@/components/ui';
 import { useQuestions } from '@/api/queries';
 import { MenuCard } from '@/components/MenuCard';
 import { NavList } from '@/components/seo/ContentPage';
@@ -14,7 +16,7 @@ const TopicsScreen = () => {
 
   return (
     <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
-      <Text className="text-sm font-semibold uppercase tracking-wide text-slate-500">Chọn danh mục</Text>
+      <Text className="text-lg font-semibold">Chọn danh mục</Text>
       {TOPIC_META.map((topic) => {
         const count = questions?.filter((q) => q.category === topic.id).length;
         return (

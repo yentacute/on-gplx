@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { BookOpen, ExternalLink, Info } from 'lucide-react-native';
+import { BookOpen, ExternalLink, Info } from '@/components/ui/icons';
 import { Linking, Pressable, View } from 'react-native';
 import { Card, Txt } from '@/components/ui';
 

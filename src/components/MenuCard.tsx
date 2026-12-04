@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+// App text with Be Vietnam Pro by weight (see components/ui/Txt).
+import { Txt as Text } from '@/components/ui';
 
 type Props = {
   title: string;
@@ -13,8 +15,8 @@ type Props = {
 
 export const MenuCard = ({ title, description, icon, color, badge, onPress }: Props) => {
   const card = (
-    <View className="flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3">
-      <View className="h-10 w-10 items-center justify-center rounded-full" style={{ backgroundColor: `${color}1a` }}>
+    <View className="flex-row items-center gap-3 rounded-card bg-white px-3.5 py-3 shadow-card">
+      <View className="h-11 w-11 items-center justify-center rounded-xl" style={{ backgroundColor: `${color}1a` }}>
         <Ionicons name={icon} size={22} color={color} />
       </View>
       <View className="flex-1 gap-0.5">

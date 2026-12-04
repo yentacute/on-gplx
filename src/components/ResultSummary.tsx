@@ -10,7 +10,7 @@ import {
   RotateCcw,
   TriangleAlert,
   X,
-} from 'lucide-react-native';
+} from '@/components/ui/icons';
 import { Image, View } from 'react-native';
 import { Button, Card, Ring, Txt } from '@/components/ui';
 import type { ExamResult } from '@/types';
