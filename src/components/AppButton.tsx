@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+// App text with Be Vietnam Pro by weight (see components/ui/Txt).
+import { Txt as Text } from '@/components/ui';
 import { BUTTON_HEIGHT } from './constants';
 
 const PRIMARY = '#2563eb';

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft } from '@/components/ui/icons';
 import { Platform, Pressable } from 'react-native';
 
 export const HeaderBackButton = () => {

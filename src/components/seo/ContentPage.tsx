@@ -1,8 +1,9 @@
-import { Txt } from '@/components/ui';
 import { Ionicons } from '@expo/vector-icons';
 import { type Href, Link } from 'expo-router';
 import { Fragment, type ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+// App text with Be Vietnam Pro by weight (see components/ui/Txt).
+import { Txt, Txt as Text } from '@/components/ui';
 import { JsonLd } from '@/seo/JsonLd';
 import { breadcrumbJsonLd, type Crumb } from '@/seo/structuredData';
 

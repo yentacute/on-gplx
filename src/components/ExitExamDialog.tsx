@@ -1,5 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
+// App text with Be Vietnam Pro by weight (see components/ui/Txt).
+import { Txt as Text } from '@/components/ui';
 import { formatTime } from '@/lib/exam';
 import { AppButton } from './AppButton';
 

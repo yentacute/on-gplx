@@ -1,5 +1,5 @@
 import { type Href, Link } from 'expo-router';
-import { ArrowUp, LayoutGrid, Search, TriangleAlert } from 'lucide-react-native';
+import { ArrowUp, LayoutGrid, Search, TriangleAlert } from '@/components/ui/icons';
 import { type ReactNode, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSigns } from '@/api/queries';

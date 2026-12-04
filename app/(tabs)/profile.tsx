@@ -11,7 +11,7 @@ import {
   ChartColumn,
   Trash2,
   User,
-} from 'lucide-react-native';
+} from '@/components/ui/icons';
 import { type ReactNode, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

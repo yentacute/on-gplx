@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+// App text with Be Vietnam Pro by weight (see components/ui/Txt).
+import { Txt as Text } from '@/components/ui';
 import { ContentPage, PageHeading, Paragraph, SectionHeading } from '@/components/seo/ContentPage';
 import { KNOWLEDGE_SLUGS, type KnowledgeRow, type KnowledgeSection, knowledgeBySlug } from '@/data/knowledge';
 import { dynamicRouteMetadata } from '@/seo/pages';

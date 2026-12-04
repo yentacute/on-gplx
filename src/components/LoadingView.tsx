@@ -1,4 +1,6 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+// App text with Be Vietnam Pro by weight (see components/ui/Txt).
+import { Txt as Text } from '@/components/ui';
 
 export const LoadingView = ({ message = 'Đang tải…' }: { message?: string }) => (
   <View className="flex-1 items-center justify-center gap-4 bg-slate-50 p-6">
