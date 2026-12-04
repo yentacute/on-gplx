@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { BookOpen, ClipboardList, House, type LucideIcon, User } from 'lucide-react-native';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HeaderBackButton } from '@/components/HeaderBackButton';
 import { Txt } from '@/components/ui';
 import { FONT } from '@/theme/font';
 import { WEB_COLUMN } from '@/theme/layout';
@@ -75,9 +76,12 @@ const TabsLayout = () => {
           name={name}
           options={{
             title,
-            href: hidden ? null : undefined,
+            // Hidden from the bar but still a tab route, so /signs keeps working (href: null would drop it on web).
+            ...(hidden ? { tabBarButton: () => null, tabBarItemStyle: { display: 'none' as const } } : {}),
             headerShown: !ownHeader,
             headerTitle: () => <HeaderTitle text={heading} />,
+            // Biển báo is opened from the home tiles, so it gets a back button.
+            headerLeft: hidden ? () => <HeaderBackButton /> : undefined,
             tabBarIcon: icon
               ? ({ color, focused }) => (
                   <TabIcon icon={icon} focused={focused} color={typeof color === 'string' ? color : '#64748b'} />

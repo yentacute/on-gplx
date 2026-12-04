@@ -1,6 +1,7 @@
 import { type Href, Link, useRouter } from 'expo-router';
 import {
   BookOpen,
+  Bookmark,
   Car,
   ChevronDown,
   ChevronRight,
@@ -93,7 +94,7 @@ const PracticeScreen = () => {
   const [tab, setTab] = useState<PracticeView>('chapters');
   const [pickerOpen, setPickerOpen] = useState(false);
   const { data: questions = [] } = useQuestions();
-  const { licenseClass, answeredIds, wrongIds } = useSettings();
+  const { licenseClass, answeredIds, wrongIds, bookmarkIds } = useSettings();
   const current = LICENSE_CLASSES.find((c) => c.id === licenseClass);
   const answered = new Set(answeredIds);
   const done = questions.filter((q) => answered.has(q.id)).length;
@@ -179,6 +180,19 @@ const PracticeScreen = () => {
                 title="Câu đã sai"
                 subtitle={`Làm lại các câu từng sai · ${wrongIds.length} câu`}
                 onPress={() => startQuiz('wrong')}
+              />,
+              <ModeRow
+                key="bookmarks"
+                icon={Bookmark}
+                color="#d97706"
+                bg="bg-amber-100"
+                title="Câu đã đánh dấu"
+                subtitle={`Các câu bạn lưu lại · ${bookmarkIds.length} câu`}
+                onPress={() =>
+                  bookmarkIds.length > 0
+                    ? router.push({ pathname: '/quiz', params: { mode: 'practice', ids: bookmarkIds.join(',') } })
+                    : undefined
+                }
               />,
               <ModeRow
                 key="tips"

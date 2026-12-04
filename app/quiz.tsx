@@ -11,7 +11,7 @@ import {
   Timer,
 } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useQuestions } from '@/api/queries';
@@ -22,7 +22,7 @@ import { LoadingView } from '@/components/LoadingView';
 import { PassCelebration } from '@/components/PassCelebration';
 import { QuestionCard } from '@/components/QuestionCard';
 import { type QuizStat, QuizProgress } from '@/components/QuizProgress';
-import { Button, Txt } from '@/components/ui';
+import { Button, Card, Txt } from '@/components/ui';
 import { TOPIC_META } from '@/data/topics';
 import { ResultSummary } from '@/components/ResultSummary';
 import { examRulesFor, fixedExamKey, fixedExamsFor, formatTime, gradeExam, makeClassExam } from '@/lib/exam';
@@ -48,22 +48,22 @@ const WrongAnswers = ({ questions, picked }: { questions: Question[]; picked: Pi
   const wrong = questions.filter((q) => picked[q.id] !== q.answer);
   if (wrong.length === 0) return null;
   return (
-    <View className="gap-3">
-      <Text className="text-base font-semibold text-slate-900">Các câu sai ({wrong.length})</Text>
+    <View className="gap-2.5">
+      <Txt className="mt-1 text-lg font-semibold">Các câu sai ({wrong.length})</Txt>
       {wrong.map((q) => {
         const choice = picked[q.id];
         return (
-          <View key={q.id} className="gap-2 rounded-2xl border border-slate-200 bg-white p-3">
-            <Text className="font-semibold text-slate-900">
+          <Card key={q.id} className="gap-1.5 p-3.5">
+            <Txt className="text-base font-semibold">
               Câu {q.id}. {q.text}
-            </Text>
-            <Text className="text-sm font-medium text-red-600">
-              Bạn chọn: {choice === undefined ? 'Chưa trả lời' : `${choice + 1}. ${q.options[choice]}`}
-            </Text>
-            <Text className="text-sm font-medium text-green-700">
-              Đáp án đúng: {q.answer + 1}. {q.options[q.answer]}
-            </Text>
-          </View>
+            </Txt>
+            <Txt className="text-sm text-red-700">
+              Bạn chọn: {choice === undefined ? 'Chưa trả lời' : `${String.fromCharCode(65 + choice)}. ${q.options[choice]}`}
+            </Txt>
+            <Txt className="text-sm font-medium text-green-700">
+              Đáp án đúng: {String.fromCharCode(65 + q.answer)}. {q.options[q.answer]}
+            </Txt>
+          </Card>
         );
       })}
     </View>
@@ -225,7 +225,7 @@ const QuizScreen = () => {
 
   if (isLoading || !hydrated) return <LoadingView message="Đang tải câu hỏi…" />;
   if (questions.length === 0) {
-    return <Text className="mt-10 text-center text-slate-600">Chưa có câu hỏi nào trong mục này.</Text>;
+    return <Txt className="mt-10 text-center text-slate-600">Chưa có câu hỏi nào trong mục này.</Txt>;
   }
 
   if (finished) {
@@ -236,18 +236,30 @@ const QuizScreen = () => {
       router.replace({ pathname: '/quiz', params: { mode: 'practice', ids: wrongQuestionIds.join(',') } });
     };
     return (
-      <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
-        <Stack.Screen options={{ headerRight: () => null }} />
+      <ScrollView className="flex-1 bg-page" contentContainerClassName="gap-3 px-[18px] pb-8">
+        <Stack.Screen options={{ title: isExam ? 'Kết quả thi thử' : 'Kết quả', headerRight: () => null }} />
         <ResultSummary
           result={result}
           answered={Object.keys(picked).length}
           isExam={isExam}
-          timeText={
-            isExam ? (timedOut ? 'Hết giờ' : `Làm trong ${formatTime(rules.durationSec - timeLeft)}`) : undefined
+          subtitle={
+            isExam
+              ? `${fixedExamId === undefined ? 'Đề ngẫu nhiên' : `Đề số ${String(fixedExamId).padStart(2, '0')}`} · Hạng ${licenseClass}`
+              : quizTitle(mode, fixedExamId, category)
           }
-          timedOut={timedOut}
-          onBack={() => router.back()}
-          onReview={isExam && wrongQuestionIds.length > 0 ? reviewWrong : undefined}
+          timeText={isExam ? (timedOut ? 'Hết giờ' : formatTime(rules.durationSec - timeLeft)) : undefined}
+          critical={{
+            total: questions.filter((q) => q.isCritical).length,
+            correct: questions.filter((q) => q.isCritical && picked[q.id] === q.answer).length,
+          }}
+          onReview={wrongQuestionIds.length > 0 ? reviewWrong : undefined}
+          onRetry={
+            isExam
+              ? () => router.replace({ pathname: '/quiz', params: fixedExamId === undefined ? { mode } : { mode, examId: String(fixedExamId) } })
+              : undefined
+          }
+          onOther={() => (isExam ? router.replace('/exam') : router.back())}
+          otherLabel={isExam ? 'Chọn đề thi khác' : 'Quay lại'}
         />
         {isExam ? <WrongAnswers questions={questions} picked={picked} /> : null}
         <PassCelebration
