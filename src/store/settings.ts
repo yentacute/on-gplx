@@ -14,6 +14,8 @@ type SettingsData = {
   examScores: Record<string, ExamScore>;
   /** Unfinished exams the user saved to continue later. */
   examDrafts: Record<string, ExamDraft>;
+  /** Every question answered at least once, for the study progress on the home screen. */
+  answeredIds: number[];
 };
 
 type SettingsActions = {
@@ -24,6 +26,7 @@ type SettingsActions = {
   saveExamDraft: (examKey: string, draft: ExamDraft) => void;
   clearExamDraft: (examKey: string) => void;
   addWrong: (ids: number[]) => void;
+  markAnswered: (ids: number[]) => void;
   removeWrong: (ids: number[]) => void;
   reset: () => void;
 };
@@ -35,6 +38,7 @@ const DEFAULTS: SettingsData = {
   examReveal: 'end',
   examScores: {},
   examDrafts: {},
+  answeredIds: [],
 };
 
 /** Keeps a new score only if it is better than the saved one (passing beats failing, then more correct). */
@@ -63,6 +67,12 @@ export const useSettings = create<SettingsData & SettingsActions>()(
           return { examDrafts: rest };
         }),
       addWrong: (ids) => set((state) => ({ wrongIds: Array.from(new Set([...state.wrongIds, ...ids])) })),
+      markAnswered: (ids) =>
+        set((state) => {
+          const known = new Set(state.answeredIds);
+          const added = ids.filter((id) => !known.has(id));
+          return added.length > 0 ? { answeredIds: [...state.answeredIds, ...added] } : {};
+        }),
       removeWrong: (ids) => set((state) => ({ wrongIds: state.wrongIds.filter((id) => !ids.includes(id)) })),
       reset: () => set(DEFAULTS),
     }),

@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { type Href, Link, useFocusEffect } from 'expo-router';
+import { type Href, Link } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { setStatusBarStyle } from 'expo-status-bar';
-import { type ComponentProps, type ReactNode, useCallback, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { type ComponentProps, type ReactNode, useState } from 'react';
+import { Image, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuestions } from '@/api/queries';
 import { LinkChips } from '@/components/seo/ContentPage';
@@ -159,83 +158,129 @@ const ClassPicker = ({ visible, onClose }: { visible: boolean; onClose: () => vo
   );
 };
 
-const HomeHeader = ({ onPickClass }: { onPickClass: () => void }) => {
-  const insets = useSafeAreaInsets();
+const HERO_IMAGE = require('../../assets/images/hero-car.jpg');
+
+/** Logo, app name and tagline at the top of the home screen. */
+const HomeHeader = () => {
   const { data: questions } = useQuestions();
-  const licenseClass = useSettings((s) => s.licenseClass);
   return (
-    <LinearGradient
-      colors={['#172554', '#1e3a8a', '#1d4ed8']}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={{ paddingTop: insets.top + 18, paddingBottom: 44, paddingHorizontal: 16 }}
-    >
-      <View className="flex-row items-center gap-3">
-        <View className="items-center gap-1">
-          <View className="h-14 w-14 items-center justify-center rounded-2xl bg-white">
-            <Ionicons name="warning" size={34} color="#dc2626" />
-          </View>
-          <Text className="text-2xs font-bold tracking-[2px] text-white/90">2026</Text>
-        </View>
-        <View className="flex-1 gap-0.5">
-          <Text className="text-sm font-medium text-blue-200">{questions?.length ?? 600} câu hỏi</Text>
-          <Text role="heading" aria-level={1} className="text-xl font-bold leading-7 text-white">
-            Ôn thi lý thuyết GPLX
-          </Text>
-        </View>
-        <View className="items-end gap-3">
-          <Link href="/profile" asChild>
-            <Pressable
-              accessibilityLabel="Cài đặt"
-              className="h-10 w-10 items-center justify-center rounded-full bg-white/15"
-            >
-              <Ionicons name="settings-outline" size={22} color="#ffffff" />
-            </Pressable>
-          </Link>
-          <Pressable
-            onPress={onPickClass}
-            accessibilityRole="button"
-            accessibilityLabel={`Hạng ${licenseClass}, đổi hạng bằng`}
-            className="flex-row items-center gap-1 rounded-full border-2 border-amber-300 bg-amber-200 px-3 py-1.5"
-          >
-            <Text className="text-sm font-extrabold text-blue-950">HẠNG {licenseClass}</Text>
-            <Ionicons name="chevron-down" size={16} color="#172554" />
-          </Pressable>
-        </View>
+    <View className="flex-row items-center gap-3 px-4 pb-3 pt-2">
+      <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary shadow-sm shadow-primary/40">
+        <Ionicons name="car-sport" size={24} color="#ffffff" />
       </View>
-    </LinearGradient>
+      <View className="flex-1">
+        <Text role="heading" aria-level={1} className="text-2xl font-bold text-slate-900">
+          Ôn thi GPLX
+        </Text>
+        <Text className="text-xs text-slate-500">
+          {questions?.length ?? 600} câu hỏi · Học đúng - Thi dễ - Đậu chắc
+        </Text>
+      </View>
+    </View>
   );
 };
 
-type Shortcut = { href: Href; title: string; icon: IconName; color: string; badge?: number };
+/** Banner with the car picture, overlapped by the study-progress card. */
+const Hero = () => {
+  const { data: questions } = useQuestions();
+  const answeredIds = useSettings((s) => s.answeredIds);
+  const total = questions?.length ?? 0;
+  const answered = new Set(answeredIds);
+  const done = questions?.filter((q) => answered.has(q.id)).length ?? 0;
+  const ratio = total ? done / total : 0;
+  return (
+    <View className="px-4">
+      <View className="h-[200px] overflow-hidden rounded-[20px] bg-[#1e64e5]">
+        {/* Size as a style: width/height classes are not applied to Image on web. */}
+        <Image source={HERO_IMAGE} resizeMode="cover" style={{ position: 'absolute', right: 0, bottom: 0, width: 373, height: 200 }} />
+        <LinearGradient
+          colors={['#1e64e5', 'rgba(30,100,229,0.9)', 'rgba(30,100,229,0)']}
+          locations={[0, 0.4, 0.75]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+        />
+        <View className="gap-1 p-[18px]">
+          <Text className="text-sm text-blue-100">Chào bạn,</Text>
+          <Text className="text-xl font-semibold leading-7 text-white">{'Cùng ôn thi\nGiấy phép lái xe'}</Text>
+        </View>
+      </View>
+      <View className="-mt-10 gap-2.5 rounded-2xl bg-white px-[18px] py-4 shadow-sm shadow-slate-900/10">
+        <View className="flex-row items-center justify-between">
+          <Text className="text-base font-semibold text-slate-900">Tiến độ học tập</Text>
+          <Text className="text-base font-semibold text-primary">{Math.round(ratio * 100)}%</Text>
+        </View>
+        <View className="h-2 overflow-hidden rounded-full bg-slate-200">
+          <View className="h-full rounded-full bg-primary" style={{ width: `${Math.round(ratio * 100)}%` }} />
+        </View>
+        <Text className="text-sm text-slate-500">
+          {done} / {total} câu đã ôn tập
+        </Text>
+      </View>
+    </View>
+  );
+};
 
+type Shortcut = { href: Href; title: string; subtitle: string; icon: IconName; color: string; badge?: number };
+
+/** Two-column tile: tinted icon, title and one line under it. */
 const ShortcutTile = ({ item }: { item: Shortcut }) => (
-  <View style={{ width: '33.33%' }} className="p-1">
+  <View className="w-1/2 p-1.5">
     <Link href={item.href} asChild>
-      <Pressable accessibilityLabel={item.title} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-        <View className="items-center gap-2 py-2">
-          <View
-            className="h-16 w-16 items-center justify-center rounded-2xl"
-            style={{ backgroundColor: `${item.color}17` }}
-          >
-            <Ionicons name={item.icon} size={32} color={item.color} />
+      <Pressable accessibilityLabel={item.title} className="active:opacity-80">
+        <View className="flex-row items-center gap-2.5 rounded-2xl bg-white px-2.5 py-3 shadow-sm shadow-slate-900/10">
+          <View className="h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: `${item.color}1a` }}>
+            <Ionicons name={item.icon} size={22} color={item.color} />
             {item.badge ? (
               <View
-                className="absolute -right-2 -top-2 min-w-[24px] items-center rounded-full border-2 border-white px-1.5"
+                className="absolute -right-1.5 -top-1.5 min-w-[20px] items-center rounded-full border-2 border-white px-1"
                 style={{ backgroundColor: item.color }}
               >
                 <Text className="text-2xs font-bold text-white">{item.badge > 99 ? '99+' : item.badge}</Text>
               </View>
             ) : null}
           </View>
-          <Text className="text-center text-sm font-semibold text-slate-800" numberOfLines={1}>
-            {item.title}
-          </Text>
+          <View className="flex-1">
+            <Text className="text-[15px] font-semibold text-slate-900" numberOfLines={1}>
+              {item.title}
+            </Text>
+            <Text className="text-xs text-slate-500" numberOfLines={1}>
+              {item.subtitle}
+            </Text>
+          </View>
         </View>
       </Pressable>
     </Link>
   </View>
 );
+
+/** Current license class; opens the class picker. */
+const ClassCard = ({ onPress }: { onPress: () => void }) => {
+  const licenseClass = useSettings((s) => s.licenseClass);
+  const current = LICENSE_CLASSES.find((c) => c.id === licenseClass);
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Hạng ${licenseClass}, đổi hạng bằng`}
+      className="active:opacity-80"
+    >
+      <View className="flex-row items-center gap-3 rounded-2xl bg-white px-4 py-3.5 shadow-sm shadow-slate-900/10">
+        <View className="h-11 w-11 items-center justify-center rounded-xl bg-blue-50">
+          <Ionicons name="car-sport-outline" size={24} color="#2563eb" />
+        </View>
+        <View className="flex-1">
+          <Text className="text-xs text-slate-500">Hạng bằng lái đang ôn</Text>
+          <Text className="text-base font-semibold text-primary" numberOfLines={1}>
+            Hạng {licenseClass}
+            {current ? <Text className="text-sm font-normal text-slate-500"> · {current.title}</Text> : null}
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={22} color="#2563eb" />
+      </View>
+    </Pressable>
+  );
+};
 
 const RoundShortcut = ({ href, label, icon }: { href: Href; label: string; icon: IconName }) => (
   <View className="flex-1">
@@ -274,50 +319,34 @@ const PracticeCard = ({ href, title, subtitle, icon }: { href: Href; title: stri
 const knowledgeHref = (slug: string): Href => ({ pathname: '/kien-thuc/[slug]', params: { slug } });
 
 const HomeScreen = () => {
+  const insets = useSafeAreaInsets();
   const [pickerOpen, setPickerOpen] = useState(false);
   const { data: questions } = useQuestions();
   const wrongCount = useSettings((s) => s.wrongIds.length);
 
-  // Light status bar text over the dark header while this tab is on screen.
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle('dark');
-    }, []),
-  );
-
   const shortcuts: Shortcut[] = [
-    { href: '/practice', title: 'Ôn tập', icon: 'book', color: '#2563eb' },
-    { href: '/signs', title: 'Biển báo', icon: 'warning', color: '#ea580c' },
-    { href: '/exam', title: 'Thi thử', icon: 'timer', color: '#7c3aed' },
-    {
-      href: { pathname: '/quiz', params: { mode: 'critical' } },
-      title: 'Điểm liệt',
-      icon: 'alert-circle',
-      color: '#dc2626',
-      badge: questions?.filter((q) => q.isCritical).length,
-    },
-    {
-      href: { pathname: '/quiz', params: { mode: 'wrong' } },
-      title: 'Câu sai',
-      icon: 'close-circle',
-      color: '#e11d48',
-      badge: wrongCount,
-    },
-    { href: '/topics', title: 'Theo chương', icon: 'layers', color: '#0891b2' },
+    { href: '/practice', title: 'Ôn lý thuyết', subtitle: `${questions?.length ?? 600} câu hỏi`, icon: 'book-outline', color: '#2563eb' },
+    { href: '/exam', title: 'Thi thử', subtitle: 'Mô phỏng đề thi', icon: 'clipboard-outline', color: '#2563eb' },
+    { href: { pathname: '/quiz', params: { mode: 'critical' } }, title: 'Điểm liệt', subtitle: `${questions?.filter((q) => q.isCritical).length ?? 60} câu`, icon: 'warning-outline', color: '#dc2626' },
+    { href: '/signs', title: 'Biển báo', subtitle: 'Tra cứu nhanh', icon: 'trail-sign-outline', color: '#d97706' },
+    { href: { pathname: '/quiz', params: { mode: 'wrong' } }, title: 'Câu làm sai', subtitle: 'Ôn tập lại', icon: 'refresh', color: '#7c3aed', badge: wrongCount },
+    { href: '/topics', title: 'Theo chương', subtitle: 'Luật, biển báo…', icon: 'layers-outline', color: '#16a34a' },
   ];
 
   return (
-    <View className="flex-1 bg-slate-50">
+    <View className="flex-1 bg-slate-50" style={{ paddingTop: insets.top }}>
       <ScrollView className="flex-1" contentContainerClassName="pb-4">
-        <HomeHeader onPickClass={() => setPickerOpen(true)} />
+        <HomeHeader />
+        <Hero />
 
-        <View className="-mt-7 gap-3 px-3">
-          <View className="flex-row flex-wrap rounded-3xl bg-white p-2 shadow-sm shadow-slate-900/10">
-            {shortcuts.map((s) => (
-              <ShortcutTile key={s.title} item={s} />
-            ))}
-          </View>
+        <View className="mt-1.5 flex-row flex-wrap px-2.5">
+          {shortcuts.map((s) => (
+            <ShortcutTile key={s.title} item={s} />
+          ))}
+        </View>
+
+        <View className="gap-3 px-4 pt-1.5">
+          <ClassCard onPress={() => setPickerOpen(true)} />
 
           <SectionTitle>Ghi nhớ & chuyên đề khó</SectionTitle>
           <View className="flex-row gap-1 rounded-3xl border border-slate-200 bg-white px-2 py-4">

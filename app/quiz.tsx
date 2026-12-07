@@ -62,7 +62,7 @@ const QuizScreen = () => {
   const router = useRouter();
   const { mode = 'practice', examId, ids, category } = useLocalSearchParams<Params>();
   const { data: allQuestions, isLoading } = useQuestions();
-  const { licenseClass, wrongIds, addWrong, removeWrong, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
+  const { licenseClass, wrongIds, addWrong, removeWrong, markAnswered, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
     useSettings();
   const hydrated = useSettingsHydrated();
 
@@ -122,6 +122,7 @@ const QuizScreen = () => {
   // Only answered questions count, so skipped ones don't land in "Câu đã sai".
   const recordAnswers = () => {
     const answered = questions.filter((q) => picked[q.id] !== undefined);
+    markAnswered(answered.map((q) => q.id));
     addWrong(answered.filter((q) => picked[q.id] !== q.answer).map((q) => q.id));
     removeWrong(answered.filter((q) => picked[q.id] === q.answer).map((q) => q.id));
   };
@@ -277,7 +278,10 @@ const QuizScreen = () => {
               if (swipingRef.current) return;
               setPicked((p) => ({ ...p, [question.id]: choice }));
               // Save right away: learners often leave practice without reaching "Nộp bài".
-              if (!isExam) (choice === question.answer ? removeWrong : addWrong)([question.id]);
+              if (!isExam) {
+                markAnswered([question.id]);
+                (choice === question.answer ? removeWrong : addWrong)([question.id]);
+              }
             }}
           />
           <HintBox
