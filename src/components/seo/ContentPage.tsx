@@ -1,4 +1,3 @@
-import { Txt } from '@/components/ui';
 import { Ionicons } from '@expo/vector-icons';
 import { type Href, Link } from 'expo-router';
 import { Fragment, type ReactNode } from 'react';
@@ -102,9 +101,9 @@ export const ActionLink = ({ href, label, primary = false }: { href: Href; label
 
 /** Non-heading header title: these pages put their <h1> in the body. */
 export const PlainHeaderTitle = ({ text }: { text: string }) => (
-  <Txt numberOfLines={1} className="text-lg font-semibold">
+  <Text numberOfLines={1} className="text-[18px] font-semibold text-slate-900">
     {text}
-  </Txt>
+  </Text>
 );
 
 export type NavItem = { title: string; subtitle?: string; path: string; badge?: string };

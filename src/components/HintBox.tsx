@@ -1,8 +1,10 @@
-import { Lightbulb } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
-import { Txt } from '@/components/ui';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, Text, View } from 'react-native';
 import { getHint } from '@/lib/hint';
 import type { Question } from '@/types';
+import { BUTTON_HEIGHT } from './constants';
+
+const AMBER = '#d97706';
 
 type Props = {
   question: Question;
@@ -13,31 +15,37 @@ type Props = {
   onToggle: () => void;
 };
 
-const MemoCard = ({ memo }: { memo: string }) => (
-  <View className="flex-row gap-2.5 rounded-[14px] border border-amber-200 bg-amber-50 px-3.5 py-3">
-    <Lightbulb size={20} color="#b45309" strokeWidth={2} />
-    <Txt className="flex-1 text-sm leading-[21px] text-amber-950">
-      <Txt className="text-sm font-semibold text-amber-950">Mẹo: </Txt>
-      {memo}
-    </Txt>
-  </View>
-);
-
 export const HintBox = ({ question, answered, allowMemo = true, open, onToggle }: Props) => {
   const { memo } = getHint(question);
   if (!allowMemo || !memo) return null;
-  if (answered) return <MemoCard memo={memo} />;
+
+  if (answered) {
+    return (
+      <View className="flex-row gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3">
+        <Ionicons name="bulb" size={22} color={AMBER} />
+        <View className="flex-1 gap-1">
+          <Text className="text-sm font-semibold text-amber-800">Mẹo ghi nhớ</Text>
+          <Text className="text-sm text-amber-900">{memo}</Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View className="gap-2">
       <Pressable
         onPress={onToggle}
-        className="h-10 flex-row items-center justify-center gap-2 self-start rounded-full border border-amber-300 bg-amber-50 px-4"
+        style={{ height: BUTTON_HEIGHT }}
+        className="flex-row items-center justify-center gap-2 self-start rounded-full border border-amber-300 bg-amber-50 px-4"
       >
-        <Lightbulb size={18} color="#d97706" strokeWidth={2} />
-        <Txt className="text-sm font-semibold text-amber-800">{open ? 'Ẩn gợi ý' : 'Gợi ý'}</Txt>
+        <Ionicons name={open ? 'bulb' : 'bulb-outline'} size={18} color={AMBER} />
+        <Text className="text-sm font-semibold text-amber-800">{open ? 'Ẩn gợi ý' : 'Gợi ý'}</Text>
       </Pressable>
-      {open ? <MemoCard memo={memo} /> : null}
+      {open ? (
+        <View className="rounded-2xl border border-amber-200 bg-amber-50 p-3">
+          <Text className="text-sm text-amber-900">{memo}</Text>
+        </View>
+      ) : null}
     </View>
   );
 };

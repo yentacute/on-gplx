@@ -1,29 +1,17 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
-import {
-  Bookmark,
-  ChevronLeft,
-  ChevronRight,
-  CircleCheck,
-  CircleX,
-  FileText,
-  Flag,
-  Target,
-  Timer,
-} from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useQuestions } from '@/api/queries';
+import { AppButton } from '@/components/AppButton';
 import { ExitExamDialog } from '@/components/ExitExamDialog';
 import { FailEncouragement } from '@/components/FailEncouragement';
 import { HintBox } from '@/components/HintBox';
 import { LoadingView } from '@/components/LoadingView';
 import { PassCelebration } from '@/components/PassCelebration';
 import { QuestionCard } from '@/components/QuestionCard';
-import { type QuizStat, QuizProgress } from '@/components/QuizProgress';
-import { Button, Card, Txt } from '@/components/ui';
-import { TOPIC_META } from '@/data/topics';
+import { QuizProgress } from '@/components/QuizProgress';
 import { ResultSummary } from '@/components/ResultSummary';
 import { examRulesFor, fixedExamKey, fixedExamsFor, formatTime, gradeExam, makeClassExam } from '@/lib/exam';
 import { routeMetadata } from '@/seo/pages';
@@ -48,22 +36,22 @@ const WrongAnswers = ({ questions, picked }: { questions: Question[]; picked: Pi
   const wrong = questions.filter((q) => picked[q.id] !== q.answer);
   if (wrong.length === 0) return null;
   return (
-    <View className="gap-2.5">
-      <Txt className="mt-1 text-lg font-semibold">Các câu sai ({wrong.length})</Txt>
+    <View className="gap-3">
+      <Text className="text-base font-semibold text-slate-900">Các câu sai ({wrong.length})</Text>
       {wrong.map((q) => {
         const choice = picked[q.id];
         return (
-          <Card key={q.id} className="gap-1.5 p-3.5">
-            <Txt className="text-base font-semibold">
+          <View key={q.id} className="gap-2 rounded-2xl border border-slate-200 bg-white p-3">
+            <Text className="font-semibold text-slate-900">
               Câu {q.id}. {q.text}
-            </Txt>
-            <Txt className="text-sm text-red-700">
-              Bạn chọn: {choice === undefined ? 'Chưa trả lời' : `${String.fromCharCode(65 + choice)}. ${q.options[choice]}`}
-            </Txt>
-            <Txt className="text-sm font-medium text-green-700">
-              Đáp án đúng: {String.fromCharCode(65 + q.answer)}. {q.options[q.answer]}
-            </Txt>
-          </Card>
+            </Text>
+            <Text className="text-sm font-medium text-red-600">
+              Bạn chọn: {choice === undefined ? 'Chưa trả lời' : `${choice + 1}. ${q.options[choice]}`}
+            </Text>
+            <Text className="text-sm font-medium text-green-700">
+              Đáp án đúng: {q.answer + 1}. {q.options[q.answer]}
+            </Text>
+          </View>
         );
       })}
     </View>
@@ -74,21 +62,8 @@ const QuizScreen = () => {
   const router = useRouter();
   const { mode = 'practice', examId, ids, category } = useLocalSearchParams<Params>();
   const { data: allQuestions, isLoading } = useQuestions();
-  const {
-    licenseClass,
-    wrongIds,
-    bookmarkIds,
-    addWrong,
-    removeWrong,
-    markAnswered,
-    addExamHistory,
-    toggleBookmark,
-    saveExamScore,
-    saveExamDraft,
-    clearExamDraft,
-    examReveal,
-  } = useSettings();
-  const insets = useSafeAreaInsets();
+  const { licenseClass, wrongIds, addWrong, removeWrong, markAnswered, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
+    useSettings();
   const hydrated = useSettingsHydrated();
 
   const isExam = mode === 'exam';
@@ -159,16 +134,6 @@ const QuizScreen = () => {
       saveExamScore(examKey, { correct: result.correct, total: result.total, passed: result.passed });
       clearExamDraft(examKey);
     }
-    if (isExam) {
-      addExamHistory({
-        licenseClass,
-        examId: fixedExamId,
-        correct: result.correct,
-        total: result.total,
-        passed: result.passed,
-        finishedAt: Date.now(),
-      });
-    }
     if (isExam && result.passed) setShowPass(true);
     if (isExam && !result.passed) setShowFail(true);
     setTimedOut(reason === 'timeout');
@@ -225,7 +190,7 @@ const QuizScreen = () => {
 
   if (isLoading || !hydrated) return <LoadingView message="Đang tải câu hỏi…" />;
   if (questions.length === 0) {
-    return <Txt className="mt-10 text-center text-slate-600">Chưa có câu hỏi nào trong mục này.</Txt>;
+    return <Text className="mt-10 text-center text-slate-600">Chưa có câu hỏi nào trong mục này.</Text>;
   }
 
   if (finished) {
@@ -236,30 +201,18 @@ const QuizScreen = () => {
       router.replace({ pathname: '/quiz', params: { mode: 'practice', ids: wrongQuestionIds.join(',') } });
     };
     return (
-      <ScrollView className="flex-1 bg-page" contentContainerClassName="gap-3 px-[18px] pb-8">
-        <Stack.Screen options={{ title: isExam ? 'Kết quả thi thử' : 'Kết quả', headerRight: () => null }} />
+      <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
+        <Stack.Screen options={{ headerRight: () => null }} />
         <ResultSummary
           result={result}
           answered={Object.keys(picked).length}
           isExam={isExam}
-          subtitle={
-            isExam
-              ? `${fixedExamId === undefined ? 'Đề ngẫu nhiên' : `Đề số ${String(fixedExamId).padStart(2, '0')}`} · Hạng ${licenseClass}`
-              : quizTitle(mode, fixedExamId, category)
+          timeText={
+            isExam ? (timedOut ? 'Hết giờ' : `Làm trong ${formatTime(rules.durationSec - timeLeft)}`) : undefined
           }
-          timeText={isExam ? (timedOut ? 'Hết giờ' : formatTime(rules.durationSec - timeLeft)) : undefined}
-          critical={{
-            total: questions.filter((q) => q.isCritical).length,
-            correct: questions.filter((q) => q.isCritical && picked[q.id] === q.answer).length,
-          }}
-          onReview={wrongQuestionIds.length > 0 ? reviewWrong : undefined}
-          onRetry={
-            isExam
-              ? () => router.replace({ pathname: '/quiz', params: fixedExamId === undefined ? { mode } : { mode, examId: String(fixedExamId) } })
-              : undefined
-          }
-          onOther={() => (isExam ? router.replace('/exam') : router.back())}
-          otherLabel={isExam ? 'Chọn đề thi khác' : 'Quay lại'}
+          timedOut={timedOut}
+          onBack={() => router.back()}
+          onReview={isExam && wrongQuestionIds.length > 0 ? reviewWrong : undefined}
         />
         {isExam ? <WrongAnswers questions={questions} picked={picked} /> : null}
         <PassCelebration
@@ -287,58 +240,38 @@ const QuizScreen = () => {
   const answered = picked[question.id] !== undefined;
   const showAnswer = answered && (!isExam || examReveal === 'instant');
   const answeredCount = Object.keys(picked).length;
-  const correctCount = questions.filter((q) => picked[q.id] === q.answer).length;
-  const bookmarked = bookmarkIds.includes(question.id);
-  const lowTime = isExam && timeLeft <= 120;
-
-  const stats: QuizStat[] = isExam
-    ? [
-        { icon: Timer, color: lowTime ? '#dc2626' : '#2563eb', value: formatTime(timeLeft), label: 'Còn lại' },
-        { icon: FileText, color: '#2563eb', value: `${answeredCount}/${questions.length}`, label: 'Đã làm' },
-        {
-          icon: Target,
-          color: '#2563eb',
-          value: `${Math.round((answeredCount / questions.length) * 100)}%`,
-          label: 'Tiến độ',
-        },
-      ]
-    : [
-        { icon: CircleCheck, color: '#16a34a', value: String(correctCount), label: 'Câu đúng' },
-        { icon: CircleX, color: '#dc2626', value: String(answeredCount - correctCount), label: 'Câu sai' },
-        { icon: FileText, color: '#2563eb', value: String(questions.length - answeredCount), label: 'Còn lại' },
-      ];
 
   return (
     <GestureDetector gesture={pan}>
-      <View className="flex-1 bg-page">
-        <Stack.Screen
-          options={{
-            title: quizTitle(mode, fixedExamId, category),
-            headerRight: isExam
-              ? () => (
+      <View style={{ flex: 1 }}>
+        <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
+          {isExam ? (
+            <Stack.Screen
+              options={{
+                headerRight: () => (
                   <Pressable
                     onPress={() => setDialog('finish')}
-                    accessibilityLabel="Nộp bài"
+                    accessibilityLabel="Kết thúc thi"
                     hitSlop={6}
-                    className="mr-3 h-9 flex-row items-center gap-1.5 rounded-full bg-red-50 px-3 active:opacity-80"
+                    style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1, marginRight: 12 })}
                   >
-                    <Flag size={16} color="#dc2626" strokeWidth={2.5} />
-                    <Txt className="text-sm font-semibold text-red-600">Nộp bài</Txt>
+                    <View className="h-9 flex-row items-center gap-1.5 rounded-full bg-red-50 px-3">
+                      <Ionicons name="flag" size={16} color="#dc2626" />
+                      <Text className="text-sm font-semibold text-red-600">Kết thúc thi</Text>
+                    </View>
                   </Pressable>
-                )
-              : undefined,
-          }}
-        />
-        <ScrollView className="flex-1" contentContainerClassName="gap-3 px-[18px] pb-6 pt-1">
+                ),
+              }}
+            />
+          ) : null}
           <QuizProgress
             current={index + 1}
             total={questions.length}
-            answeredAt={questions.map((q) => picked[q.id] !== undefined)}
-            stats={stats}
+            answered={answeredCount}
+            timeLeft={isExam ? timeLeft : undefined}
           />
           <QuestionCard
             question={question}
-            number={index + 1}
             selected={picked[question.id]}
             showAnswer={showAnswer}
             onSelect={(choice) => {
@@ -358,6 +291,22 @@ const QuizScreen = () => {
             open={hintOpen[question.id] ?? false}
             onToggle={() => setHintOpen((h) => ({ ...h, [question.id]: !h[question.id] }))}
           />
+          <View className="flex-row gap-3">
+            <AppButton
+              flex
+              variant="secondary"
+              label="Câu trước"
+              icon="chevron-back"
+              disabled={index === 0}
+              onPress={() => setIndex((i) => i - 1)}
+            />
+            <AppButton
+              flex
+              label={isLast ? 'Nộp bài' : 'Câu sau'}
+              icon={isLast ? 'checkmark-done' : 'chevron-forward'}
+              onPress={() => (isLast ? submit() : setIndex((i) => i + 1))}
+            />
+          </View>
           <ExitExamDialog
             visible={dialog !== null}
             intent={dialog ?? 'exit'}
@@ -378,49 +327,11 @@ const QuizScreen = () => {
             }}
             onContinue={() => setDialog(null)}
           />
+          <Text className="text-center text-xs text-slate-400">Vuốt sang trái hoặc phải để chuyển câu</Text>
         </ScrollView>
-        <View
-          className="flex-row items-center gap-3 rounded-t-[22px] bg-white px-[18px] pt-3 shadow-bar"
-          style={{ paddingBottom: Math.max(insets.bottom, 12) + 8 }}
-        >
-          <Button
-            className="flex-1"
-            pill
-            variant="outline"
-            label="Câu trước"
-            icon={ChevronLeft}
-            disabled={index === 0}
-            onPress={() => setIndex((i) => i - 1)}
-          />
-          <Pressable
-            onPress={() => toggleBookmark(question.id)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: bookmarked }}
-            className="items-center gap-0.5 px-1 active:opacity-70"
-          >
-            <Bookmark size={22} color="#d97706" fill={bookmarked ? '#d97706' : 'transparent'} strokeWidth={2} />
-            <Txt className="text-xs font-medium text-slate-700">{bookmarked ? 'Đã lưu' : 'Đánh dấu'}</Txt>
-          </Pressable>
-          <Button
-            className="flex-1"
-            pill
-            label={isLast ? 'Nộp bài' : 'Câu tiếp'}
-            trailingIcon={isLast ? undefined : ChevronRight}
-            onPress={() => (isLast ? submit() : setIndex((i) => i + 1))}
-          />
-        </View>
       </View>
     </GestureDetector>
   );
-};
-
-/** Header title for each way into the quiz. */
-const quizTitle = (mode: QuizMode, examId?: number, category?: string) => {
-  if (mode === 'exam') return examId === undefined ? 'Đề ngẫu nhiên' : `Thi thử (Đề số ${String(examId).padStart(2, '0')})`;
-  if (mode === 'critical') return 'Câu điểm liệt';
-  if (mode === 'wrong') return 'Câu làm sai';
-  if (category) return TOPIC_META.find((t) => t.id === category)?.chapter ?? 'Ôn tập';
-  return 'Ôn tập';
 };
 
 export const generateMetadata = routeMetadata('/quiz');
