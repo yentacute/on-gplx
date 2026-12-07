@@ -1,11 +1,12 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { BookOpen, ClipboardList, House, type LucideIcon, User } from 'lucide-react-native';
-import { View } from 'react-native';
+import type { ComponentProps } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HeaderBackButton } from '@/components/HeaderBackButton';
-import { Txt } from '@/components/ui';
-import { FONT } from '@/theme/font';
+import { useResetProgress } from '@/hooks/useResetProgress';
 import { WEB_COLUMN } from '@/theme/layout';
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
 
 type TabConfig = {
   name: string;
@@ -13,33 +14,66 @@ type TabConfig = {
   title: string;
   /** Header text. It is the page's <h1> on web, so it carries the search keywords. */
   heading: string;
-  /** Hidden from the bar but still a tab screen (reached from the home tiles). */
-  hidden?: boolean;
-  /** The screen draws its own full-bleed header. */
-  ownHeader?: boolean;
-  icon?: LucideIcon;
+  /** The home screen's hero holds its <h1>, so its header is plain text. */
+  headingIsPageTitle: boolean;
+  icon: IconName;
+  activeIcon: IconName;
 };
 
 const TABS: TabConfig[] = [
-  { name: 'index', title: 'Trang chủ', heading: 'Trang chủ', ownHeader: true, icon: House },
-  { name: 'practice', title: 'Ôn tập', heading: 'Ôn tập lý thuyết', icon: BookOpen },
-  { name: 'exam', title: 'Thi thử', heading: 'Thi thử', icon: ClipboardList },
-  { name: 'signs', title: 'Biển báo', heading: 'Biển báo', hidden: true },
-  { name: 'profile', title: 'Cá nhân', heading: 'Cá nhân', ownHeader: true, icon: User },
+  { name: 'index', title: 'Trang chủ', heading: 'Trang chủ', headingIsPageTitle: false, icon: 'home-outline', activeIcon: 'home' },
+  { name: 'practice', title: 'Ôn tập', heading: 'Ôn tập lý thuyết', headingIsPageTitle: true, icon: 'book-outline', activeIcon: 'book' },
+  { name: 'exam', title: 'Thi thử', heading: 'Thi thử GPLX', headingIsPageTitle: true, icon: 'timer-outline', activeIcon: 'timer' },
+  {
+    name: 'signs',
+    title: 'Biển báo',
+    heading: 'Biển báo giao thông',
+    headingIsPageTitle: true,
+    icon: 'warning-outline',
+    activeIcon: 'warning',
+  },
+  { name: 'profile', title: 'Cá nhân', heading: 'Cá nhân', headingIsPageTitle: true, icon: 'person-outline', activeIcon: 'person' },
 ];
 
-const HeaderTitle = ({ text }: { text: string }) => (
-  <Txt role="heading" aria-level={1} numberOfLines={1} className="text-lg font-semibold">
+const HeaderTitle = ({ text, isPageTitle }: { text: string; isPageTitle: boolean }) => (
+  <Text
+    role={isPageTitle ? 'heading' : undefined}
+    aria-level={isPageTitle ? 1 : undefined}
+    numberOfLines={1}
+    className="text-[18px] font-semibold text-slate-900"
+  >
     {text}
-  </Txt>
+  </Text>
 );
 
-/** Active tab: icon on a light-blue pill. */
-const TabIcon = ({ icon: Icon, focused, color }: { icon: LucideIcon; focused: boolean; color: string }) => (
-  <View className={`h-8 w-[60px] items-center justify-center rounded-full ${focused ? 'bg-primary-light' : ''}`}>
-    <Icon size={22} color={color} strokeWidth={focused ? 2.5 : 2} />
+const TabIcon = ({ name, focused, color }: { name: IconName; focused: boolean; color: string }) => (
+  <View
+    style={{
+      width: 56,
+      height: 30,
+      borderRadius: 15,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: focused ? '#dbeafe' : 'transparent',
+    }}
+  >
+    <Ionicons name={name} size={22} color={color} />
   </View>
 );
+
+const ResetButton = () => {
+  const resetProgress = useResetProgress();
+  return (
+    <Pressable
+      onPress={resetProgress}
+      accessibilityLabel="Xóa tiến trình học"
+      hitSlop={8}
+      style={{ marginRight: 12, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Ionicons name="trash-outline" size={22} color="#dc2626" />
+    </Pressable>
+  );
+};
 
 const TabsLayout = () => {
   const insets = useSafeAreaInsets();
@@ -47,46 +81,41 @@ const TabsLayout = () => {
     <Tabs
       screenOptions={{
         headerTitleAlign: 'center',
-        headerShadowVisible: false,
-        headerStyle: { backgroundColor: '#f8fafc' },
         sceneStyle: WEB_COLUMN,
+        headerRight: () => <ResetButton />,
         tabBarActiveTintColor: '#2563eb',
         tabBarInactiveTintColor: '#64748b',
         tabBarStyle: {
-          height: 64 + Math.max(insets.bottom, 12),
-          paddingTop: 8,
-          paddingBottom: Math.max(insets.bottom, 12),
+          height: 64 + insets.bottom,
+          paddingTop: 6,
+          paddingBottom: insets.bottom + 6,
           borderTopWidth: 0,
-          borderTopLeftRadius: 22,
-          borderTopRightRadius: 22,
           backgroundColor: '#ffffff',
-          position: 'absolute',
           shadowColor: '#0f172a',
           shadowOpacity: 0.08,
-          shadowRadius: 20,
-          shadowOffset: { width: 0, height: -6 },
-          elevation: 16,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: -2 },
+          elevation: 12,
         },
-        tabBarLabelStyle: { fontSize: 12, lineHeight: 16, flexShrink: 0, marginTop: 2, fontFamily: FONT.medium },
+        tabBarLabelStyle: { fontSize: 12, lineHeight: 16, flexShrink: 0, fontWeight: '600', marginTop: 2 },
       }}
     >
-      {TABS.map(({ name, title, heading, hidden, ownHeader, icon }) => (
+      {TABS.map(({ name, title, heading, headingIsPageTitle, icon, activeIcon }) => (
         <Tabs.Screen
           key={name}
           name={name}
           options={{
             title,
-            // Hidden from the bar but still a tab route, so /signs keeps working (href: null would drop it on web).
-            ...(hidden ? { tabBarButton: () => null, tabBarItemStyle: { display: 'none' as const } } : {}),
-            headerShown: !ownHeader,
-            headerTitle: () => <HeaderTitle text={heading} />,
-            // Biển báo is opened from the home tiles, so it gets a back button.
-            headerLeft: hidden ? () => <HeaderBackButton /> : undefined,
-            tabBarIcon: icon
-              ? ({ color, focused }) => (
-                  <TabIcon icon={icon} focused={focused} color={typeof color === 'string' ? color : '#64748b'} />
-                )
-              : undefined,
+            // The home screen draws its own full-bleed header.
+            headerShown: name !== 'index',
+            headerTitle: () => <HeaderTitle text={heading} isPageTitle={headingIsPageTitle} />,
+            tabBarIcon: ({ color, focused }) => (
+              <TabIcon
+                name={focused ? activeIcon : icon}
+                focused={focused}
+                color={typeof color === 'string' ? color : '#64748b'}
+              />
+            ),
           }}
         />
       ))}

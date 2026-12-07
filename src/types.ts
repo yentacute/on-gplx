@@ -92,18 +92,6 @@ export type ExamRules = { questionCount: number; durationSec: number; passCount:
 
 export type ExamScore = { correct: number; total: number; passed: boolean };
 
-/** One finished exam in the history list on the profile tab. */
-export type ExamHistoryEntry = {
-  licenseClass: LicenseClassId;
-  /** Fixed exam number, or undefined for a random exam. */
-  examId?: number;
-  correct: number;
-  total: number;
-  passed: boolean;
-  /** Epoch milliseconds. */
-  finishedAt: number;
-};
-
 export type ExamDraft = { picked: Record<number, number>; index: number; remainingSec: number };
 
 export type ExamReveal = 'instant' | 'end';
