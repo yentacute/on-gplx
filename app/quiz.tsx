@@ -302,6 +302,7 @@ const QuizScreen = () => {
             question={question}
             selected={picked[question.id] ?? pendingChoice}
             showAnswer={showAnswer}
+            onConfirm={pendingChoice !== undefined ? confirmChoice : undefined}
             onSelect={(choice) => {
               if (swipingRef.current) return;
               // Revealing modes wait for "Xác nhận"; a hidden-answer exam can keep changing its pick.
@@ -341,9 +342,6 @@ const QuizScreen = () => {
           className="gap-3 border-t border-slate-200 bg-white px-3 pt-4"
           style={{ paddingBottom: insets.bottom + 14 }}
         >
-          {pendingChoice !== undefined ? (
-            <AppButton label="Xác nhận" icon="checkmark" onPress={confirmChoice} />
-          ) : null}
           <View className="flex-row gap-3">
             <AppButton
               flex
