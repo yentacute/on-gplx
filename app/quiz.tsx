@@ -99,6 +99,8 @@ const QuizScreen = () => {
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<Picked>({});
+  // Tapped but not yet confirmed; only used when the answer is revealed on confirm.
+  const [pending, setPending] = useState<Picked>({});
   const [hintOpen, setHintOpen] = useState<Record<number, boolean>>({});
   const [finished, setFinished] = useState(false);
   const [showPass, setShowPass] = useState(false);
@@ -252,8 +254,20 @@ const QuizScreen = () => {
   if (!question) return null;
   const isLast = index === questions.length - 1;
   const answered = picked[question.id] !== undefined;
-  const showAnswer = answered && (!isExam || examReveal === 'instant');
+  const revealsAnswer = !isExam || examReveal === 'instant';
+  const showAnswer = answered && revealsAnswer;
   const answeredCount = Object.keys(picked).length;
+  const pendingChoice = answered ? undefined : pending[question.id];
+
+  const confirmChoice = () => {
+    if (pendingChoice === undefined) return;
+    setPicked((p) => ({ ...p, [question.id]: pendingChoice }));
+    // Save right away: learners often leave practice without reaching "Nộp bài".
+    if (!isExam) {
+      markAnswered([question.id]);
+      (pendingChoice === question.answer ? removeWrong : addWrong)([question.id]);
+    }
+  };
 
   return (
     <GestureDetector gesture={pan}>
@@ -286,16 +300,13 @@ const QuizScreen = () => {
           ) : null}
           <QuestionCard
             question={question}
-            selected={picked[question.id]}
+            selected={picked[question.id] ?? pendingChoice}
             showAnswer={showAnswer}
             onSelect={(choice) => {
               if (swipingRef.current) return;
-              setPicked((p) => ({ ...p, [question.id]: choice }));
-              // Save right away: learners often leave practice without reaching "Nộp bài".
-              if (!isExam) {
-                markAnswered([question.id]);
-                (choice === question.answer ? removeWrong : addWrong)([question.id]);
-              }
+              // Revealing modes wait for "Xác nhận"; a hidden-answer exam can keep changing its pick.
+              if (revealsAnswer) setPending((p) => ({ ...p, [question.id]: choice }));
+              else setPicked((p) => ({ ...p, [question.id]: choice }));
             }}
           />
           <HintBox
@@ -330,6 +341,9 @@ const QuizScreen = () => {
           className="gap-3 border-t border-slate-200 bg-white px-3 pt-4"
           style={{ paddingBottom: insets.bottom + 14 }}
         >
+          {pendingChoice !== undefined ? (
+            <AppButton label="Xác nhận" icon="checkmark" onPress={confirmChoice} />
+          ) : null}
           <View className="flex-row gap-3">
             <AppButton
               flex
