@@ -17,10 +17,10 @@ const IMAGE_GAP = 8;
 const ANSWER_FONT_SIZE = 16;
 
 const optionClass = (index: number, { selected, showAnswer, question }: Props) => {
-  if (showAnswer && index === question.answer) return 'bg-green-50';
-  if (showAnswer && index === selected) return 'bg-red-50';
-  if (index === selected) return 'bg-primary-light';
-  return 'bg-white';
+  if (showAnswer && index === question.answer) return 'border-success bg-green-50';
+  if (showAnswer && index === selected) return 'border-danger bg-red-50';
+  if (index === selected) return 'border-primary bg-primary-light';
+  return 'border-slate-200 bg-white';
 };
 
 // State is shown by color only: changing weight on select would widen the text and re-wrap lines.
@@ -74,13 +74,13 @@ export const QuestionCard = (props: Props) => {
             : null}
         </View>
       ) : null}
-      <View>
+      <View className="gap-3.5">
       {question.options.map((option, i) => (
         <Pressable
           key={i}
           disabled={showAnswer}
           onPress={() => onSelect(i)}
-          className={`${i > 0 ? 'border-t border-slate-200' : ''} px-3.5 py-4 ${optionClass(i, props)}`}
+          className={`rounded-xl border px-3.5 py-3.5 ${optionClass(i, props)}`}
         >
           <Text
             style={{ fontFamily: INTER.medium, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
