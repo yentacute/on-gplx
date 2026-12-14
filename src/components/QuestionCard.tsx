@@ -23,13 +23,15 @@ const optionClass = (index: number, { selected, showAnswer, question }: Props) =
   return 'border-slate-200 bg-white';
 };
 
-// State is shown by color only: changing weight on select would widen the text and re-wrap lines.
+// Picking is shown by color only, so lines don't re-wrap on tap; only the revealed correct answer turns bold.
 const optionTextClass = (index: number, { selected, showAnswer, question }: Props) => {
   if (showAnswer && index === question.answer) return 'text-green-800';
   if (showAnswer && index === selected) return 'text-red-800';
   if (index === selected) return 'text-primary-dark';
   return 'text-slate-900';
 };
+
+const isRevealedCorrect = (index: number, { showAnswer, question }: Props) => showAnswer && index === question.answer;
 
 /** Number circle: outlined by default, filled with the state color once chosen or revealed. */
 const badgeClass = (index: number, { selected, showAnswer, question }: Props) => {
@@ -101,8 +103,13 @@ export const QuestionCard = (props: Props) => {
             </Text>
           </View>
           <Text
-            style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 26, letterSpacing: 0.2 }}
-            className={`flex-1 font-normal ${optionTextClass(i, props)}`}
+            style={{
+              fontFamily: isRevealedCorrect(i, props) ? INTER.bold : INTER.regular,
+              fontSize: ANSWER_FONT_SIZE,
+              lineHeight: 26,
+              letterSpacing: 0.2,
+            }}
+            className={`flex-1 ${isRevealedCorrect(i, props) ? 'font-bold' : 'font-normal'} ${optionTextClass(i, props)}`}
           >
             {option}
           </Text>
