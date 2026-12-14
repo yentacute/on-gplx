@@ -37,6 +37,15 @@ const GUIDE_LINKS: { href: Href; label: string }[] = [
   { href: '/tips', label: 'Mẹo thi lý thuyết' },
 ];
 
+/** Soft lift for home blocks; elevation is the Android equivalent of the iOS/web shadow. */
+const CARD_SHADOW = {
+  shadowColor: '#0f172a',
+  shadowOpacity: 0.08,
+  shadowRadius: 10,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 3,
+} as const;
+
 const FAQ_JSON_LD = JSON.stringify(faqStructuredData(HOME_FAQ));
 
 const SectionTitle = ({ children }: { children: ReactNode }) => (
@@ -232,7 +241,8 @@ const Hero = () => {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Tiến độ học tập, ôn tiếp câu hỏi"
-          className="-mt-10 gap-2.5 rounded-2xl bg-white px-[18px] py-4 shadow-sm shadow-slate-900/10 active:opacity-80"
+          className="-mt-10 gap-2.5 rounded-2xl bg-white px-[18px] py-4 active:opacity-80"
+          style={CARD_SHADOW}
         >
           <View className="flex-row items-center justify-between">
             <Text className="text-base font-semibold text-slate-900">Tiến độ học tập</Text>
@@ -260,7 +270,7 @@ const ShortcutTile = ({ item }: { item: Shortcut }) => (
   <View className="w-1/2 p-[7px]">
     <Link href={item.href} asChild>
       <Pressable accessibilityLabel={item.title} className="active:opacity-80">
-        <View className="flex-row items-center gap-2 rounded-2xl bg-white px-2 py-6 shadow-sm shadow-slate-900/10">
+        <View className="flex-row items-center gap-2 rounded-2xl bg-white px-2 py-6" style={CARD_SHADOW}>
           <View className="h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: `${item.color}1a` }}>
             <Ionicons name={item.icon} size={20} color={item.color} />
             {item.badge ? (
@@ -297,7 +307,7 @@ const ClassCard = ({ onPress }: { onPress: () => void }) => {
       accessibilityLabel={`Hạng ${licenseClass}, đổi hạng bằng`}
       className="active:opacity-80"
     >
-      <View className="flex-row items-center gap-3 rounded-2xl bg-white px-4 py-3.5 shadow-sm shadow-slate-900/10">
+      <View className="flex-row items-center gap-3 rounded-2xl bg-white px-4 py-3.5" style={CARD_SHADOW}>
         <View className="h-11 w-11 items-center justify-center rounded-xl bg-blue-50">
           <Ionicons name="car-sport-outline" size={24} color="#2563eb" />
         </View>
@@ -337,7 +347,7 @@ const QuickMenuItem = ({ item }: { item: QuickItem }) => (
 const PracticeCard = ({ href, title, subtitle, icon }: { href: Href; title: string; subtitle: string; icon: IconName }) => (
   <Link href={href} asChild>
     <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-      <View className="flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3">
+      <View className="flex-row items-center gap-3 rounded-2xl bg-white p-3" style={CARD_SHADOW}>
         <View className="h-12 w-12 items-center justify-center rounded-xl bg-sky-50">
           <Ionicons name={icon} size={26} color="#0284c7" />
         </View>
@@ -403,7 +413,7 @@ const HomeScreen = () => {
               </Pressable>
             </Link>
           </View>
-          <View className="flex-row gap-1 rounded-2xl border border-slate-200 bg-white px-2 py-4">
+          <View className="flex-row gap-1 rounded-2xl bg-white px-2 py-4" style={CARD_SHADOW}>
             {QUICK_MENU.map((item) => (
               <QuickMenuItem key={item.label} item={item} />
             ))}
