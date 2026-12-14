@@ -8,6 +8,7 @@ import { useQuestions } from '@/api/queries';
 import { LinkChips } from '@/components/seo/ContentPage';
 import { WebOnly } from '@/components/seo/WebOnly';
 import { classHasQuestions } from '@/data';
+import { CLASS_IMAGES } from '@/data/classImages';
 import { MEMORY_TOPICS, PRACTICE_TOPICS } from '@/data/knowledge';
 import { LICENSE_CLASSES } from '@/data/licenseClasses';
 import { LANDING_CLASSES } from '@/seo/catalog';
@@ -17,7 +18,7 @@ import { routeMetadata } from '@/seo/pages';
 import { paths } from '@/seo/slugs';
 import { useSettings } from '@/store/settings';
 import { WEB_COLUMN } from '@/theme/layout';
-import type { LicenseClass, LicenseClassId } from '@/types';
+import type { LicenseClass, LicenseClassId, LicenseGroup } from '@/types';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -53,8 +54,14 @@ const LicenseRow = ({ item, active, onPress }: LicenseRowProps) => (
         (active ? 'border-primary bg-primary-light' : 'border-slate-200 bg-white')
       }
     >
-      <View className={'h-10 w-11 items-center justify-center rounded-xl ' + (active ? 'bg-primary' : 'bg-slate-100')}>
-        <Text className={'text-sm font-bold ' + (active ? 'text-white' : 'text-slate-700')}>{item.id}</Text>
+      <View>
+        <View className="overflow-hidden rounded-xl border border-slate-100 bg-white">
+          {/* Size as a style: width/height classes are not applied to Image on web. */}
+          <Image source={CLASS_IMAGES[item.id]} resizeMode="contain" style={{ width: 60, height: 40 }} />
+        </View>
+        <View className={'absolute -left-1.5 -top-1.5 rounded-md px-1.5 py-px ' + (active ? 'bg-primary' : 'bg-slate-700')}>
+          <Text className="text-2xs font-bold text-white">{item.id}</Text>
+        </View>
       </View>
       <View className="flex-1 gap-0.5">
         <Text className="text-base font-semibold text-slate-900" numberOfLines={1}>
@@ -119,25 +126,23 @@ const HomeGuide = () => (
   </View>
 );
 
+const PICKER_TABS: { group: LicenseGroup; label: string }[] = [
+  { group: 'car', label: 'Ô tô' },
+  { group: 'moto', label: 'Mô tô' },
+];
+
 const ClassPicker = ({ visible, onClose }: { visible: boolean; onClose: () => void }) => {
   const { licenseClass, setLicenseClass } = useSettings();
   const insets = useSafeAreaInsets();
+  const currentGroup = LICENSE_CLASSES.find((c) => c.id === licenseClass)?.group ?? 'car';
+  const [tab, setTab] = useState<LicenseGroup>(currentGroup);
   const choose = (id: LicenseClassId) => {
     setLicenseClass(id);
     onClose();
   };
-  const renderGroup = (title: string, classes: LicenseClass[]) => (
-    <View className="gap-2">
-      <SectionTitle>{title}</SectionTitle>
-      {classes
-        .filter((c) => classHasQuestions(c.id))
-        .map((c) => (
-          <LicenseRow key={c.id} item={c} active={c.id === licenseClass} onPress={() => choose(c.id)} />
-        ))}
-    </View>
-  );
+  const classes = LICENSE_CLASSES.filter((c) => c.group === tab && classHasQuestions(c.id));
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onShow={() => setTab(currentGroup)}>
       <Pressable className="flex-1 bg-black/40" onPress={onClose} accessibilityLabel="Đóng" />
       <View
         className="max-h-[80%] rounded-t-3xl bg-slate-50"
@@ -149,9 +154,26 @@ const ClassPicker = ({ visible, onClose }: { visible: boolean; onClose: () => vo
             <Ionicons name="close" size={24} color="#64748b" />
           </Pressable>
         </View>
-        <ScrollView contentContainerClassName="gap-3 px-3 pb-3">
-          {renderGroup('Hạng ô tô', LICENSE_CLASSES.filter((c) => c.group === 'car'))}
-          {renderGroup('Hạng mô tô', LICENSE_CLASSES.filter((c) => c.group === 'moto'))}
+        <View className="mx-3 mb-2 mt-2 flex-row rounded-xl bg-slate-200/70 p-1" accessibilityRole="tablist">
+          {PICKER_TABS.map((t) => {
+            const active = t.group === tab;
+            return (
+              <Pressable
+                key={t.group}
+                onPress={() => setTab(t.group)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                className={'flex-1 items-center rounded-lg py-2 ' + (active ? 'bg-white shadow-sm shadow-slate-900/10' : '')}
+              >
+                <Text className={'text-sm font-semibold ' + (active ? 'text-primary' : 'text-slate-500')}>{t.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <ScrollView contentContainerClassName="gap-2 px-3 pb-3">
+          {classes.map((c) => (
+            <LicenseRow key={c.id} item={c} active={c.id === licenseClass} onPress={() => choose(c.id)} />
+          ))}
         </ScrollView>
       </View>
     </Modal>
@@ -292,16 +314,19 @@ const ClassCard = ({ onPress }: { onPress: () => void }) => {
   );
 };
 
-const RoundShortcut = ({ href, label, icon }: { href: Href; label: string; icon: IconName }) => (
+type QuickItem = { href: Href; label: string; icon: IconName; color: string };
+
+/** Tinted rounded-square icon with a one-word label, four to a row. */
+const QuickMenuItem = ({ item }: { item: QuickItem }) => (
   <View className="flex-1">
-    <Link href={href} asChild>
-      <Pressable accessibilityLabel={label} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+    <Link href={item.href} asChild>
+      <Pressable accessibilityLabel={item.label} className="active:opacity-70">
         <View className="w-full items-center gap-2 px-0.5">
-          <View className="h-14 w-14 items-center justify-center rounded-full border border-blue-100 bg-blue-50">
-            <Ionicons name={icon} size={26} color="#1d4ed8" />
+          <View className="h-12 w-12 items-center justify-center rounded-xl" style={{ backgroundColor: `${item.color}1a` }}>
+            <Ionicons name={item.icon} size={24} color={item.color} />
           </View>
-          <Text className="text-center text-xs font-semibold leading-4 text-blue-800" style={{ maxWidth: 76 }} numberOfLines={2}>
-            {label}
+          <Text className="text-center text-xs font-semibold text-slate-800" numberOfLines={1}>
+            {item.label}
           </Text>
         </View>
       </Pressable>
@@ -327,6 +352,16 @@ const PracticeCard = ({ href, title, subtitle, icon }: { href: Href; title: stri
 );
 
 const knowledgeHref = (slug: string): Href => ({ pathname: '/kien-thuc/[slug]', params: { slug } });
+
+const [CLASSES_TOPIC, AGE_TOPIC, SPEED_TOPIC] = MEMORY_TOPICS;
+
+/** "Kiến thức cần nhớ" row on the home screen. */
+const QUICK_MENU: QuickItem[] = [
+  { href: '/tips', label: 'Kiến thức', icon: 'library-outline', color: '#2563eb' },
+  { href: knowledgeHref(CLASSES_TOPIC.slug), label: 'Hạng bằng', icon: CLASSES_TOPIC.icon, color: '#7c3aed' },
+  { href: knowledgeHref(AGE_TOPIC.slug), label: 'Độ tuổi', icon: AGE_TOPIC.icon, color: '#059669' },
+  { href: knowledgeHref(SPEED_TOPIC.slug), label: 'Tốc độ', icon: SPEED_TOPIC.icon, color: '#ea580c' },
+];
 
 const HomeScreen = () => {
   const insets = useSafeAreaInsets();
@@ -358,11 +393,18 @@ const HomeScreen = () => {
         <View className="gap-3 px-4 pt-1.5">
           <ClassCard onPress={() => setPickerOpen(true)} />
 
-          <SectionTitle>Ghi nhớ & chuyên đề khó</SectionTitle>
-          <View className="flex-row gap-1 rounded-3xl border border-slate-200 bg-white px-2 py-4">
-            <RoundShortcut href="/tips" label="Tổng hợp kiến thức" icon="library-outline" />
-            {MEMORY_TOPICS.map((t) => (
-              <RoundShortcut key={t.slug} href={knowledgeHref(t.slug)} label={t.short} icon={t.icon} />
+          <View className="flex-row items-center justify-between">
+            <SectionTitle>Kiến thức cần nhớ</SectionTitle>
+            <Link href="/tips" asChild>
+              <Pressable hitSlop={8} className="mt-2 flex-row items-center gap-0.5 active:opacity-70">
+                <Text className="text-sm font-medium text-primary">Xem tất cả</Text>
+                <Ionicons name="chevron-forward" size={14} color="#2563eb" />
+              </Pressable>
+            </Link>
+          </View>
+          <View className="flex-row gap-1 rounded-2xl border border-slate-200 bg-white px-2 py-4">
+            {QUICK_MENU.map((item) => (
+              <QuickMenuItem key={item.label} item={item} />
             ))}
           </View>
 
