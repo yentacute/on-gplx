@@ -413,7 +413,10 @@ const HomeScreen = () => {
             <PracticeCard key={t.slug} href={knowledgeHref(t.slug)} title={t.short} subtitle={t.subtitle} icon={t.icon} />
           ))}
 
-          <HomeGuide />
+          {/* Intro, class landing links and FAQ are for search visitors; the app skips them. */}
+          <WebOnly>
+            <HomeGuide />
+          </WebOnly>
         </View>
       </ScrollView>
       <ClassPicker visible={pickerOpen} onClose={() => setPickerOpen(false)} />
