@@ -257,12 +257,12 @@ type Shortcut = { href: Href; title: string; subtitle: string; icon: IconName; c
 
 /** Two-column tile: tinted icon, title and one line under it. */
 const ShortcutTile = ({ item }: { item: Shortcut }) => (
-  <View className="w-1/2 p-1.5">
+  <View className="w-1/2 p-2">
     <Link href={item.href} asChild>
       <Pressable accessibilityLabel={item.title} className="active:opacity-80">
-        <View className="flex-row items-center gap-2 rounded-2xl bg-white px-2.5 py-4 shadow-sm shadow-slate-900/10">
-          <View className="h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: `${item.color}1a` }}>
-            <Ionicons name={item.icon} size={22} color={item.color} />
+        <View className="flex-row items-center gap-2 rounded-2xl bg-white px-2 py-5 shadow-sm shadow-slate-900/10">
+          <View className="h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: `${item.color}1a` }}>
+            <Ionicons name={item.icon} size={20} color={item.color} />
             {item.badge ? (
               <View
                 className="absolute -right-1.5 -top-1.5 min-w-[20px] items-center rounded-full border-2 border-white px-1"
@@ -384,7 +384,7 @@ const HomeScreen = () => {
         <HomeHeader />
         <Hero />
 
-        <View className="mt-1.5 flex-row flex-wrap px-2.5">
+        <View className="mt-1 flex-row flex-wrap px-2">
           {shortcuts.map((s) => (
             <ShortcutTile key={s.title} item={s} />
           ))}
