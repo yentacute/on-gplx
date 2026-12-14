@@ -21,7 +21,7 @@ const ANSWER_FONT_SIZE = 16;
 const optionClass = (index: number, { selected, showAnswer, question }: Props) => {
   if (showAnswer && index === question.answer) return 'border-success bg-green-50';
   if (showAnswer && index === selected) return 'border-danger bg-red-50';
-  if (index === selected) return 'border-primary bg-primary-light';
+  if (index === selected) return 'border-primary bg-white';
   return 'border-slate-200 bg-white';
 };
 
@@ -29,7 +29,6 @@ const optionClass = (index: number, { selected, showAnswer, question }: Props) =
 const optionTextClass = (index: number, { selected, showAnswer, question }: Props) => {
   if (showAnswer && index === question.answer) return 'text-green-800';
   if (showAnswer && index === selected) return 'text-red-800';
-  if (index === selected) return 'text-primary-dark';
   return 'text-slate-900';
 };
 
@@ -62,7 +61,7 @@ export const QuestionCard = (props: Props) => {
           <Text className="text-sm font-semibold text-danger">Câu điểm liệt</Text>
         </View>
       ) : null}
-      <Text style={{ fontFamily: INTER.semibold }} className="text-[18px] font-semibold leading-[26px] text-slate-900">
+      <Text style={{ fontFamily: INTER.medium }} className="text-[18px] font-medium leading-[26px] text-slate-900">
         {question.text}
       </Text>
       {images.length > 0 ? (
