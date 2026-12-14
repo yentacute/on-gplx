@@ -16,6 +16,8 @@ type SettingsData = {
   examDrafts: Record<string, ExamDraft>;
   /** Every question answered at least once, for the study progress on the home screen. */
   answeredIds: number[];
+  /** Memory-tip lessons opened at least once, keyed by tipKey(). */
+  readTips: string[];
 };
 
 type SettingsActions = {
@@ -27,6 +29,7 @@ type SettingsActions = {
   clearExamDraft: (examKey: string) => void;
   addWrong: (ids: number[]) => void;
   markAnswered: (ids: number[]) => void;
+  markTipRead: (key: string) => void;
   removeWrong: (ids: number[]) => void;
   reset: () => void;
 };
@@ -39,6 +42,7 @@ const DEFAULTS: SettingsData = {
   examScores: {},
   examDrafts: {},
   answeredIds: [],
+  readTips: [],
 };
 
 /** Keeps a new score only if it is better than the saved one (passing beats failing, then more correct). */
@@ -73,6 +77,7 @@ export const useSettings = create<SettingsData & SettingsActions>()(
           const added = ids.filter((id) => !known.has(id));
           return added.length > 0 ? { answeredIds: [...state.answeredIds, ...added] } : {};
         }),
+      markTipRead: (key) => set((state) => (state.readTips.includes(key) ? {} : { readTips: [...state.readTips, key] })),
       removeWrong: (ids) => set((state) => ({ wrongIds: state.wrongIds.filter((id) => !ids.includes(id)) })),
       reset: () => set(DEFAULTS),
     }),
