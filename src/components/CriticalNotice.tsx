@@ -8,9 +8,9 @@ const RED = '#dc2626';
 export const CriticalNotice = () => (
   <View
     accessibilityRole="alert"
-    className="flex-row items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-2.5 py-2"
+    className="flex-row items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-2.5 py-2"
   >
-    <Ionicons name="warning" size={18} color={RED} />
+    <Ionicons name="star" size={18} color={RED} style={{ marginTop: 2 }} />
     <Text style={{ fontFamily: INTER.regular }} className="flex-1 text-sm font-normal leading-[22px] text-red-800">
       <Text style={{ fontFamily: INTER.semibold }} className="font-semibold text-red-700">
         Câu điểm liệt
