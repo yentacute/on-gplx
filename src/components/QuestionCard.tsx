@@ -36,7 +36,7 @@ const badgeClass = (index: number, { selected, showAnswer, question }: Props) =>
   if (showAnswer && index === question.answer) return 'border-success bg-success';
   if (showAnswer && index === selected) return 'border-danger bg-danger';
   if (index === selected) return 'border-primary bg-primary';
-  return 'border-slate-400 bg-white';
+  return 'border-slate-900 bg-white';
 };
 
 const isBadgeFilled = (index: number, { selected, showAnswer, question }: Props) =>
