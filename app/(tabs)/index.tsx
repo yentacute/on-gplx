@@ -260,7 +260,7 @@ const ShortcutTile = ({ item }: { item: Shortcut }) => (
   <View className="w-1/2 p-1.5">
     <Link href={item.href} asChild>
       <Pressable accessibilityLabel={item.title} className="active:opacity-80">
-        <View className="flex-row items-center gap-2 rounded-2xl bg-white px-2 py-5 shadow-sm shadow-slate-900/10">
+        <View className="flex-row items-center gap-2 rounded-2xl bg-white px-2 py-6 shadow-sm shadow-slate-900/10">
           <View className="h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: `${item.color}1a` }}>
             <Ionicons name={item.icon} size={20} color={item.color} />
             {item.badge ? (
