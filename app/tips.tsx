@@ -4,6 +4,7 @@ import { type ComponentProps, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { TIP_SECTIONS } from '@/data/tips';
 import { routeMetadata } from '@/seo/pages';
+import { useSettings } from '@/store/settings';
 import type { Tip, TipPoint, TipSection, TipStat } from '@/types';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -14,14 +15,28 @@ const POINT_ICONS: Partial<Record<NonNullable<TipPoint['kind']>, { name: IconNam
 };
 
 const SectionTab = ({ section, active, onPress }: { section: TipSection; active: boolean; onPress: () => void }) => (
-  <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: active }} className="active:opacity-80">
-    <View className="h-10 justify-center rounded-xl px-3.5" style={{ backgroundColor: active ? section.color : '#f1f5f9' }}>
-      <Text className="text-sm font-semibold" style={{ color: active ? '#ffffff' : '#334155' }}>
-        {section.short}
-      </Text>
-    </View>
+  <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: active }} hitSlop={6} className="active:opacity-70">
+    <Text className={'text-[15px] ' + (active ? 'font-semibold text-primary' : 'text-slate-500')}>{section.short}</Text>
   </Pressable>
 );
+
+/** Icon and tint for each lesson card, cycled by position. */
+const LESSON_STYLES: { icon: IconName; color: string }[] = [
+  { icon: 'list-outline', color: '#2563eb' },
+  { icon: 'bar-chart', color: '#d97706' },
+  { icon: 'shield-outline', color: '#dc2626' },
+  { icon: 'eye-outline', color: '#7c3aed' },
+  { icon: 'flash-outline', color: '#0891b2' },
+  { icon: 'ribbon-outline', color: '#16a34a' },
+];
+
+const tipKey = (sectionId: string, index: number) => `${sectionId}:${index}`;
+
+/** Rough reading time: about 120 words a minute, at least one minute. */
+const readMinutes = (tip: Tip) => {
+  const text = [tip.title, tip.takeaway, ...(tip.points ?? []).map((p) => p.text), ...(tip.stats ?? []).map((s) => s.label)].join(' ');
+  return Math.max(1, Math.round(text.split(/\s+/).length / 120) + 1);
+};
 
 const twoDigits = (n: number) => String(n).padStart(2, '0');
 
@@ -83,95 +98,91 @@ const StepRow = ({ point, step, color, last }: { point: TipPoint; step: number; 
   );
 };
 
-const tipSubtitle = (tip: Tip) =>
-  [tip.points?.length ? `${tip.points.length} ý cần nhớ` : null, tip.questions?.length ? `${tip.questions.length} câu luyện` : null]
-    .filter(Boolean)
-    .join(' · ') || 'Ghi nhớ nhanh';
-
-type TipCardProps = {
+type LessonCardProps = {
   tip: Tip;
   index: number;
-  color: string;
   open: boolean;
+  next: boolean;
   onToggle: () => void;
   onPractice: (questionIds: number[]) => void;
 };
 
-const TipCard = ({ tip, index, color, open, onToggle, onPractice }: TipCardProps) => (
-  <View className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-    <Pressable onPress={onToggle} className="active:opacity-80" accessibilityState={{ expanded: open }}>
-      <View className="flex-row items-center gap-3 p-3.5">
-        <View
-          className="h-9 w-9 items-center justify-center rounded-lg"
-          style={{ backgroundColor: open ? color : '#f1f5f9' }}
-        >
-          <Text className="text-sm font-bold" style={{ color: open ? '#ffffff' : '#64748b' }}>
-            {twoDigits(index + 1)}
-          </Text>
-        </View>
-        <View className="flex-1 gap-0.5">
-          <Text className="text-base font-semibold text-slate-900">{tip.title}</Text>
-          <Text className="text-sm text-slate-500">{tipSubtitle(tip)}</Text>
-        </View>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={open ? color : '#94a3b8'} />
-      </View>
-    </Pressable>
-    {open ? (
-      <View className="mx-3.5 gap-3 border-t border-slate-100 pb-3.5 pt-3.5">
-        <View className="flex-row gap-2 rounded-xl bg-amber-50 p-3">
-          <Ionicons name="bulb-outline" size={18} color="#d97706" />
+/** One lesson: tinted icon, "Bài 0N · N phút", title and takeaway; opens in place to show the details. */
+const LessonCard = ({ tip, index, open, next, onToggle, onPractice }: LessonCardProps) => {
+  const style = LESSON_STYLES[index % LESSON_STYLES.length] ?? LESSON_STYLES[0];
+  const color = style?.color ?? '#2563eb';
+  return (
+    <View className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <Pressable onPress={onToggle} className="active:opacity-80" accessibilityState={{ expanded: open }}>
+        <View className="flex-row items-center gap-3 p-3.5">
+          <View className="h-14 w-14 items-center justify-center rounded-xl" style={{ backgroundColor: `${color}1a` }}>
+            <Ionicons name={style?.icon ?? 'list-outline'} size={26} color={color} />
+          </View>
           <View className="flex-1 gap-0.5">
-            <Text className="text-xs font-bold uppercase text-amber-700">Ghi nhớ</Text>
-            <Text className="text-sm leading-5 text-slate-700">{tip.takeaway}</Text>
+            <Text className="text-sm text-slate-500">
+              Bài {twoDigits(index + 1)} · {readMinutes(tip)} phút
+            </Text>
+            <Text className="text-base font-semibold text-slate-900">{tip.title}</Text>
+            <Text className="text-sm text-slate-500" numberOfLines={open ? undefined : 1}>
+              {tip.takeaway}
+            </Text>
           </View>
+          <Ionicons name={open ? 'chevron-up' : 'chevron-forward'} size={20} color="#94a3b8" />
         </View>
-        {tip.stats ? (
-          <View className="gap-3 rounded-xl p-3" style={{ backgroundColor: `${color}0d` }}>
-            {tip.stats.map((stat) => (
-              <StatBar key={stat.label} stat={stat} color={color} />
-            ))}
-          </View>
-        ) : null}
-        {tip.points ? (
-          <View>
-            {tip.points.map((point, i) => (
-              <StepRow key={point.text} point={point} step={i + 1} color={color} last={i === (tip.points?.length ?? 0) - 1} />
-            ))}
-          </View>
-        ) : null}
-        {tip.questions ? (
-          <Pressable onPress={() => onPractice(tip.questions ?? [])} className="active:opacity-80">
-            <View className="flex-row items-center justify-between rounded-xl border border-slate-200 px-3 py-2.5">
-              <Text className="flex-1 text-xs text-slate-500" numberOfLines={1}>
-                Câu {tip.questions.join(', ')}
-              </Text>
-              <View className="flex-row items-center gap-1">
-                <Text className="text-sm font-semibold" style={{ color }}>
-                  Luyện {tip.questions.length} câu
-                </Text>
-                <Ionicons name="chevron-forward" size={16} color={color} />
-              </View>
+      </Pressable>
+      {open ? (
+        <View className="mx-3.5 gap-3 border-t border-slate-100 pb-3.5 pt-3.5">
+          {tip.stats ? (
+            <View className="gap-3 rounded-xl p-3" style={{ backgroundColor: `${color}0d` }}>
+              {tip.stats.map((stat) => (
+                <StatBar key={stat.label} stat={stat} color={color} />
+              ))}
             </View>
-          </Pressable>
-        ) : null}
-      </View>
-    ) : null}
-  </View>
-);
-
-const firstTipTitle = (sectionId: string) =>
-  TIP_SECTIONS.find((s) => s.id === sectionId)?.tips[0]?.title ?? null;
+          ) : null}
+          {tip.points ? (
+            <View>
+              {tip.points.map((point, i) => (
+                <StepRow key={point.text} point={point} step={i + 1} color={color} last={i === (tip.points?.length ?? 0) - 1} />
+              ))}
+            </View>
+          ) : null}
+          {tip.questions ? (
+            <Pressable onPress={() => onPractice(tip.questions ?? [])} className="active:opacity-80">
+              <View className="flex-row items-center justify-between rounded-xl border border-slate-200 px-3 py-2.5">
+                <Text className="flex-1 text-xs text-slate-500" numberOfLines={1}>
+                  Câu {tip.questions.join(', ')}
+                </Text>
+                <View className="flex-row items-center gap-1">
+                  <Text className="text-sm font-semibold text-primary">Luyện {tip.questions.length} câu</Text>
+                  <Ionicons name="chevron-forward" size={16} color="#2563eb" />
+                </View>
+              </View>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : next ? (
+        <Pressable onPress={onToggle} className="active:opacity-70">
+          <View className="mx-3.5 flex-row items-center justify-between border-t border-slate-100 py-3.5">
+            <Text className="text-sm font-semibold text-primary">Tiếp tục học</Text>
+            <Ionicons name="arrow-forward" size={16} color="#2563eb" />
+          </View>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+};
 
 const TipsScreen = () => {
   const router = useRouter();
+  const readTips = useSettings((st) => st.readTips);
+  const markTipRead = useSettings((st) => st.markTipRead);
   const [sectionId, setSectionId] = useState(TIP_SECTIONS[0]?.id ?? '');
-  const [openTitle, setOpenTitle] = useState<string | null>(firstTipTitle(sectionId));
-  const sectionIndex = Math.max(0, TIP_SECTIONS.findIndex((s) => s.id === sectionId));
-  const section = TIP_SECTIONS[sectionIndex];
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const section = TIP_SECTIONS.find((s) => s.id === sectionId) ?? TIP_SECTIONS[0];
 
   const selectSection = (id: string) => {
     setSectionId(id);
-    setOpenTitle(firstTipTitle(id));
+    setOpenIndex(null);
   };
 
   const practice = (questionIds: number[]) =>
@@ -179,56 +190,69 @@ const TipsScreen = () => {
 
   if (!section) return null;
 
+  const read = new Set(readTips);
+  const doneCount = section.tips.filter((_, i) => read.has(tipKey(section.id, i))).length;
+  const nextIndex = section.tips.findIndex((_, i) => !read.has(tipKey(section.id, i)));
+  const toggle = (index: number) => {
+    markTipRead(tipKey(section.id, index));
+    setOpenIndex((current) => (current === index ? null : index));
+  };
+
   return (
-    <View className="flex-1 bg-slate-50">
-      <View className="border-b border-slate-100 bg-white">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-4 py-3">
-          {TIP_SECTIONS.map((s) => (
-            <SectionTab key={s.id} section={s} active={s.id === sectionId} onPress={() => selectSection(s.id)} />
-          ))}
-        </ScrollView>
-      </View>
-      <ScrollView key={section.id} contentContainerClassName="gap-3 p-4 pb-8">
-        <View className="flex-row items-center gap-3 rounded-2xl p-4" style={{ backgroundColor: `${section.color}14` }}>
+    <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-4 p-4 pb-8">
+      <View className="gap-3 overflow-hidden rounded-2xl bg-[#1e3a8a] p-4">
+        <View className="flex-row items-center gap-3">
           <View className="flex-1 gap-1.5">
-            <Text className="text-xs font-semibold uppercase tracking-wide" style={{ color: section.color }}>
-              Chuyên đề {twoDigits(sectionIndex + 1)}
+            <Text className="text-xs font-medium uppercase tracking-wide text-blue-200">Học thông minh hơn</Text>
+            <Text className="text-2xl font-bold text-white">Mẹo nhỏ, nhớ lâu.</Text>
+            <Text className="text-sm leading-5 text-blue-100">Hệ thống kiến thức trọng tâm cho kỳ thi GPLX.</Text>
+          </View>
+          <View className="h-20 w-20 items-center justify-center rounded-full bg-white/10">
+            <Ionicons name="school" size={42} color="#bfdbfe" />
+          </View>
+        </View>
+        <View className="gap-2">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xs text-blue-100">Tiến độ của bạn</Text>
+            <Text className="text-xs font-bold text-white">
+              {doneCount}/{section.tips.length} bài
             </Text>
-            <Text className="text-xl font-bold text-slate-900">{section.title}</Text>
-            <Text className="text-sm leading-5 text-slate-600">{section.summary}</Text>
-            <View className="mt-1 flex-row items-center gap-1">
-              <Ionicons name="layers-outline" size={14} color={section.color} />
-              <Text className="text-xs font-medium" style={{ color: section.color }}>
-                {section.tips.length} nội dung cần nhớ
-              </Text>
-            </View>
           </View>
-          <View className="h-20 w-20 items-center justify-center rounded-full bg-white/80">
-            <View className="h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: section.color }}>
-              <Ionicons name={section.icon as IconName} size={26} color="#ffffff" />
-            </View>
+          <View className="h-1.5 overflow-hidden rounded-full bg-white/20">
+            <View
+              className="h-full rounded-full bg-white"
+              style={{ width: `${Math.round((doneCount / Math.max(section.tips.length, 1)) * 100)}%` }}
+            />
           </View>
         </View>
-        <View className="mt-1 flex-row items-center justify-between">
-          <Text className="text-base font-semibold text-slate-900">Nội dung chuyên đề</Text>
-          <Text className="text-sm text-slate-500">{twoDigits(section.tips.length)} bài</Text>
-        </View>
+      </View>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-4" accessibilityRole="tablist">
+        {TIP_SECTIONS.map((s) => (
+          <SectionTab key={s.id} section={s} active={s.id === section.id} onPress={() => selectSection(s.id)} />
+        ))}
+      </ScrollView>
+
+      <Text className="text-lg font-semibold text-slate-900">Bài học của bạn</Text>
+      <View className="gap-3">
         {section.tips.map((tip, index) => (
-          <TipCard
+          <LessonCard
             key={tip.title}
             tip={tip}
             index={index}
-            color={section.color}
-            open={openTitle === tip.title}
-            onToggle={() => setOpenTitle((current) => (current === tip.title ? null : tip.title))}
+            open={openIndex === index}
+            next={index === nextIndex}
+            onToggle={() => toggle(index)}
             onPractice={practice}
           />
         ))}
+      </View>
+      {section.tips.some((t) => t.stats) ? (
         <Text className="px-2 text-center text-xs leading-5 text-slate-400">
           Tỉ lệ đếm trên 600 câu trong app, chỉ là xu hướng. Vạch xám trên thanh là mức đúng nếu chọn ngẫu nhiên.
         </Text>
-      </ScrollView>
-    </View>
+      ) : null}
+    </ScrollView>
   );
 };
 
