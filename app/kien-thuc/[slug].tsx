@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { Image, type ImageSourcePropType, Text, View } from 'react-native';
+import { AgeBento } from '@/components/knowledge/AgeBento';
 import { ClassGrid } from '@/components/knowledge/ClassGrid';
 import { CLASS_IMAGES } from '@/data/classImages';
 import { ContentPage, PageHeading, Paragraph, SectionHeading } from '@/components/seo/ContentPage';
@@ -65,6 +66,8 @@ const Section = ({ section }: { section: KnowledgeSection }) => (
 
 /** The license classes topic is shown as a picture grid instead of a table. */
 const CLASSES_SLUG = 'hang-gplx';
+/** The driver age topic is shown as tinted age cards. */
+const AGE_SLUG = 'do-tuoi';
 
 const KnowledgePage = () => {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -80,6 +83,15 @@ const KnowledgePage = () => {
             <Text className="text-sm text-slate-500">Tra cứu theo hạng giấy phép lái xe.</Text>
           </View>
           <ClassGrid />
+          <Paragraph>{topic.intro}</Paragraph>
+        </>
+      ) : topic.slug === AGE_SLUG ? (
+        <>
+          <View className="gap-1">
+            <PageHeading>{topic.title}</PageHeading>
+            <Text className="text-sm text-slate-500">Ghi nhớ 5 mốc tuổi tối thiểu</Text>
+          </View>
+          <AgeBento />
           <Paragraph>{topic.intro}</Paragraph>
         </>
       ) : (
