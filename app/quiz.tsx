@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useQuestions } from '@/api/queries';
 import { AppButton } from '@/components/AppButton';
@@ -95,6 +96,7 @@ const QuizScreen = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allQuestions, mode, fixedExamId, ids, category, hydrated, rules.questionCount, licenseClass]);
 
+  const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<Picked>({});
   const [hintOpen, setHintOpen] = useState<Record<number, boolean>>({});
@@ -303,22 +305,6 @@ const QuizScreen = () => {
             open={hintOpen[question.id] ?? false}
             onToggle={() => setHintOpen((h) => ({ ...h, [question.id]: !h[question.id] }))}
           />
-          <View className="flex-row gap-3">
-            <AppButton
-              flex
-              variant="secondary"
-              label="Câu trước"
-              icon="chevron-back"
-              disabled={index === 0}
-              onPress={() => setIndex((i) => i - 1)}
-            />
-            <AppButton
-              flex
-              label={isLast ? 'Nộp bài' : 'Câu sau'}
-              icon={isLast ? 'checkmark-done' : 'chevron-forward'}
-              onPress={() => (isLast ? submit() : setIndex((i) => i + 1))}
-            />
-          </View>
           <ExitExamDialog
             visible={dialog !== null}
             intent={dialog ?? 'exit'}
@@ -341,6 +327,25 @@ const QuizScreen = () => {
           />
           <Text className="text-center text-xs text-slate-400">Vuốt sang trái hoặc phải để chuyển câu</Text>
         </ScrollView>
+        <View
+          className="flex-row gap-3 border-t border-slate-200 bg-white px-3 pt-2.5"
+          style={{ paddingBottom: insets.bottom + 10 }}
+        >
+          <AppButton
+            flex
+            variant="secondary"
+            label="Câu trước"
+            icon="chevron-back"
+            disabled={index === 0}
+            onPress={() => setIndex((i) => i - 1)}
+          />
+          <AppButton
+            flex
+            label={isLast ? 'Nộp bài' : 'Câu sau'}
+            icon={isLast ? 'checkmark-done' : 'chevron-forward'}
+            onPress={() => (isLast ? submit() : setIndex((i) => i + 1))}
+          />
+        </View>
       </View>
     </GestureDetector>
   );
