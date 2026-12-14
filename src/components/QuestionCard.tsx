@@ -62,7 +62,9 @@ export const QuestionCard = (props: Props) => {
           <Text className="text-sm font-semibold text-danger">Câu điểm liệt</Text>
         </View>
       ) : null}
-      <Text className="text-[18px] font-semibold leading-[26px] text-slate-900">{question.text}</Text>
+      <Text style={{ fontFamily: INTER.semibold }} className="text-[18px] font-semibold leading-[26px] text-slate-900">
+        {question.text}
+      </Text>
       {images.length > 0 ? (
         <View
           className="flex-row items-center justify-center"
