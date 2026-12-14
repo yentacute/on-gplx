@@ -273,10 +273,10 @@ const ShortcutTile = ({ item }: { item: Shortcut }) => (
             ) : null}
           </View>
           <View className="flex-1">
-            <Text className="text-[15px] font-semibold text-slate-900" numberOfLines={1}>
+            <Text className="text-[16px] font-semibold text-slate-900" numberOfLines={1}>
               {item.title}
             </Text>
-            <Text className="text-xs text-slate-500" numberOfLines={1}>
+            <Text className="text-[14px] text-slate-500" numberOfLines={1}>
               {item.subtitle}
             </Text>
           </View>
@@ -325,7 +325,7 @@ const QuickMenuItem = ({ item }: { item: QuickItem }) => (
           <View className="h-12 w-12 items-center justify-center rounded-xl" style={{ backgroundColor: `${item.color}1a` }}>
             <Ionicons name={item.icon} size={24} color={item.color} />
           </View>
-          <Text className="text-center text-xs font-semibold text-slate-800" numberOfLines={1}>
+          <Text className="text-center text-sm font-semibold text-slate-800" numberOfLines={1}>
             {item.label}
           </Text>
         </View>
