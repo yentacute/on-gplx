@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { QUESTION_IMAGES } from '@/data/questionImages';
+import { AppButton } from '@/components/AppButton';
 import { INTER } from '@/theme/inter';
 import type { Question } from '@/types';
 
@@ -10,6 +11,8 @@ type Props = {
   selected?: number;
   showAnswer: boolean;
   onSelect: (index: number) => void;
+  /** Shown under the options while a pick waits to be graded. */
+  onConfirm?: () => void;
 };
 
 const IMAGE_GAP = 8;
@@ -45,7 +48,7 @@ const isBadgeFilled = (index: number, { selected, showAnswer, question }: Props)
   index === selected || (showAnswer && index === question.answer);
 
 export const QuestionCard = (props: Props) => {
-  const { question, showAnswer, onSelect } = props;
+  const { question, showAnswer, onSelect, onConfirm } = props;
   const { height: screenHeight } = useWindowDimensions();
   const [rowWidth, setRowWidth] = useState(0);
   const images = question.images ?? [];
@@ -116,6 +119,7 @@ export const QuestionCard = (props: Props) => {
         </Pressable>
       ))}
       </View>
+      {onConfirm ? <AppButton label="Xác nhận" icon="checkmark" onPress={onConfirm} /> : null}
       {showAnswer && question.explanation ? (
         <Text
           style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
