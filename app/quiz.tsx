@@ -325,26 +325,28 @@ const QuizScreen = () => {
             }}
             onContinue={() => setDialog(null)}
           />
-          <Text className="text-center text-xs text-slate-400">Vuốt sang trái hoặc phải để chuyển câu</Text>
         </ScrollView>
         <View
-          className="flex-row gap-3 border-t border-slate-200 bg-white px-3 pt-2.5"
-          style={{ paddingBottom: insets.bottom + 10 }}
+          className="gap-3 border-t border-slate-200 bg-white px-3 pt-4"
+          style={{ paddingBottom: insets.bottom + 14 }}
         >
-          <AppButton
-            flex
-            variant="secondary"
-            label="Câu trước"
-            icon="chevron-back"
-            disabled={index === 0}
-            onPress={() => setIndex((i) => i - 1)}
-          />
-          <AppButton
-            flex
-            label={isLast ? 'Nộp bài' : 'Câu sau'}
-            icon={isLast ? 'checkmark-done' : 'chevron-forward'}
-            onPress={() => (isLast ? submit() : setIndex((i) => i + 1))}
-          />
+          <View className="flex-row gap-3">
+            <AppButton
+              flex
+              variant="secondary"
+              label="Câu trước"
+              icon="chevron-back"
+              disabled={index === 0}
+              onPress={() => setIndex((i) => i - 1)}
+            />
+            <AppButton
+              flex
+              label={isLast ? 'Nộp bài' : 'Câu sau'}
+              icon={isLast ? 'checkmark-done' : 'chevron-forward'}
+              onPress={() => (isLast ? submit() : setIndex((i) => i + 1))}
+            />
+          </View>
+          <Text className="text-center text-xs text-slate-400">Vuốt sang trái hoặc phải để chuyển câu</Text>
         </View>
       </View>
     </GestureDetector>
