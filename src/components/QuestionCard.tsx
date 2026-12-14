@@ -1,6 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
-import { CriticalNotice } from '@/components/CriticalNotice';
 import { QUESTION_IMAGES } from '@/data/questionImages';
 import { INTER } from '@/theme/inter';
 import type { Question } from '@/types';
@@ -41,8 +41,16 @@ export const QuestionCard = (props: Props) => {
 
   return (
     <View className="gap-3 rounded-2xl bg-white p-3.5">
-      {question.isCritical ? <CriticalNotice /> : null}
-      <Text className="text-base font-semibold text-slate-900">{question.text}</Text>
+      {question.isCritical ? (
+        <View
+          className="absolute right-3 top-3"
+          accessible
+          accessibilityLabel="Câu điểm liệt: trả lời sai là trượt, dù đủ điểm"
+        >
+          <Ionicons name="star" size={20} color="#dc2626" />
+        </View>
+      ) : null}
+      <Text className={'text-base font-semibold text-slate-900' + (question.isCritical ? ' pr-6' : '')}>{question.text}</Text>
       {images.length > 0 ? (
         <View
           className="flex-row items-center justify-center"
