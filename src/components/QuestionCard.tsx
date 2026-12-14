@@ -80,7 +80,7 @@ export const QuestionCard = (props: Props) => {
           key={i}
           disabled={showAnswer}
           onPress={() => onSelect(i)}
-          className={`rounded-xl border px-3.5 py-3.5 ${optionClass(i, props)}`}
+          className={`border-x-0 border-y px-3.5 py-3.5 ${optionClass(i, props)}`}
         >
           <Text
             style={{ fontFamily: INTER.medium, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
