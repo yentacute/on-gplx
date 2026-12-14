@@ -13,8 +13,8 @@ type Props = {
 };
 
 const IMAGE_GAP = 8;
-/** iOS body size (17px): one step under the 18px question so the question stays the focus. */
-const ANSWER_FONT_SIZE = 17;
+/** Android body size (16px): two steps under the 18px question so the question stays the focus. */
+const ANSWER_FONT_SIZE = 16;
 
 const optionClass = (index: number, { selected, showAnswer, question }: Props) => {
   if (showAnswer && index === question.answer) return 'border-success bg-green-50';
@@ -101,7 +101,7 @@ export const QuestionCard = (props: Props) => {
             </Text>
           </View>
           <Text
-            style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 27, letterSpacing: 0.2 }}
+            style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 26, letterSpacing: 0.2 }}
             className={`flex-1 font-normal ${optionTextClass(i, props)}`}
           >
             {option}
@@ -111,7 +111,7 @@ export const QuestionCard = (props: Props) => {
       </View>
       {showAnswer && question.explanation ? (
         <Text
-          style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 25 }}
+          style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
           className="font-normal text-slate-600"
         >
           <Text style={{ fontFamily: INTER.semibold }} className="font-semibold text-slate-800">
