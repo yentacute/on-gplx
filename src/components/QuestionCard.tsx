@@ -19,13 +19,14 @@ const IMAGE_GAP = 8;
 const ANSWER_FONT_SIZE = 16;
 
 const optionClass = (index: number, { selected, showAnswer, question }: Props) => {
-  if (showAnswer && index === question.answer) return 'border-success bg-green-50';
-  if (showAnswer && index === selected) return 'border-danger bg-red-50';
-  if (index === selected) return 'border-primary bg-white';
-  return 'border-slate-200 bg-white';
+  if (showAnswer && index === question.answer) return 'border border-success bg-green-50 px-3.5 py-3.5';
+  if (showAnswer && index === selected) return 'border border-danger bg-red-50 px-3.5 py-3.5';
+  // 2px ring with 1px less padding, so the text doesn't shift when picked.
+  if (index === selected) return 'border-2 border-primary-dark bg-white px-[13px] py-[13px]';
+  return 'border border-slate-200 bg-white px-3.5 py-3.5';
 };
 
-// Picking is shown by color only, so lines don't re-wrap on tap; only the revealed correct answer turns bold.
+// Picking is shown by color only, so lines don't re-wrap on tap; only the revealed correct answer turns medium weight.
 const optionTextClass = (index: number, { selected, showAnswer, question }: Props) => {
   if (showAnswer && index === question.answer) return 'text-green-800';
   if (showAnswer && index === selected) return 'text-red-800';
@@ -38,7 +39,7 @@ const isRevealedCorrect = (index: number, { showAnswer, question }: Props) => sh
 const badgeClass = (index: number, { selected, showAnswer, question }: Props) => {
   if (showAnswer && index === question.answer) return 'border-success bg-success';
   if (showAnswer && index === selected) return 'border-danger bg-danger';
-  if (index === selected) return 'border-primary bg-primary';
+  if (index === selected) return 'border-primary-dark bg-primary-dark';
   return 'border-slate-900 bg-white';
 };
 
@@ -95,7 +96,7 @@ export const QuestionCard = (props: Props) => {
           key={i}
           disabled={showAnswer}
           onPress={() => onSelect(i)}
-          className={`gap-3 rounded-xl border px-3.5 py-3.5 ${optionClass(i, props)}`}
+          className={`gap-3 rounded-xl ${optionClass(i, props)}`}
         >
           <View className="flex-row items-center gap-3">
             <View className={`h-8 w-8 items-center justify-center rounded-full border ${badgeClass(i, props)}`}>
@@ -108,12 +109,12 @@ export const QuestionCard = (props: Props) => {
             </View>
             <Text
               style={{
-                fontFamily: isRevealedCorrect(i, props) ? INTER.bold : INTER.regular,
+                fontFamily: isRevealedCorrect(i, props) ? INTER.medium : INTER.regular,
                 fontSize: ANSWER_FONT_SIZE,
                 lineHeight: 26,
                 letterSpacing: 0.2,
               }}
-              className={`flex-1 ${isRevealedCorrect(i, props) ? 'font-bold' : 'font-normal'} ${optionTextClass(i, props)}`}
+              className={`flex-1 ${isRevealedCorrect(i, props) ? 'font-medium' : 'font-normal'} ${optionTextClass(i, props)}`}
             >
               {option}
             </Text>
@@ -123,7 +124,7 @@ export const QuestionCard = (props: Props) => {
               onPress={onConfirm}
               accessibilityRole="button"
               accessibilityLabel="Xác nhận đáp án"
-              className="flex-row items-center gap-1.5 self-end rounded-lg bg-primary px-4 py-2 active:opacity-80"
+              className="flex-row items-center gap-1.5 self-end rounded-lg bg-primary-dark px-4 py-2 active:opacity-80"
             >
               <Ionicons name="checkmark" size={18} color="#fff" />
               <Text style={{ fontFamily: INTER.semibold }} className="text-sm font-semibold text-white">
