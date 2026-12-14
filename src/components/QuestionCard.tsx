@@ -13,8 +13,8 @@ type Props = {
 };
 
 const IMAGE_GAP = 8;
-/** One step above the 15px body-small size: easier to read without crowding the screen. */
-const ANSWER_FONT_SIZE = 16;
+/** Same as iOS body text (17px): comfortable for long answers without crowding the screen. */
+const ANSWER_FONT_SIZE = 17;
 
 const optionClass = (index: number, { selected, showAnswer, question }: Props) => {
   if (showAnswer && index === question.answer) return 'border-success bg-green-50';
@@ -41,10 +41,10 @@ export const QuestionCard = (props: Props) => {
 
   return (
     <View className="gap-3 rounded-2xl bg-white p-3.5">
-      <Text className="text-base font-semibold text-slate-900">
+      <Text className="text-[18px] font-semibold leading-[26px] text-slate-900">
         {question.isCritical ? (
           <Text accessibilityLabel="Câu điểm liệt" className="text-danger">
-            <Ionicons name="star" size={15} color="#dc2626" />{' '}
+            <Ionicons name="star" size={16} color="#dc2626" />{' '}
           </Text>
         ) : null}
         {question.text}
@@ -83,7 +83,7 @@ export const QuestionCard = (props: Props) => {
           className={`rounded-xl border px-3.5 py-3.5 ${optionClass(i, props)}`}
         >
           <Text
-            style={{ fontFamily: INTER.medium, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
+            style={{ fontFamily: INTER.medium, fontSize: ANSWER_FONT_SIZE, lineHeight: 25 }}
             className={`font-medium ${optionTextClass(i, props)}`}
           >
             <Text style={{ fontFamily: INTER.semibold }} className="font-semibold">
@@ -96,7 +96,7 @@ export const QuestionCard = (props: Props) => {
       </View>
       {showAnswer && question.explanation ? (
         <Text
-          style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
+          style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 25 }}
           className="font-normal text-slate-600"
         >
           <Text style={{ fontFamily: INTER.semibold }} className="font-semibold text-slate-800">
