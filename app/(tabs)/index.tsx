@@ -267,7 +267,7 @@ type Shortcut = { href: Href; title: string; subtitle: string; icon: IconName; c
 
 /** Two-column tile: tinted icon, title and one line under it. */
 const ShortcutTile = ({ item }: { item: Shortcut }) => (
-  <View className="w-1/2 p-[7px]">
+  <View className="w-1/2 p-1.5">
     <Link href={item.href} asChild>
       <Pressable accessibilityLabel={item.title} className="active:opacity-80">
         <View className="flex-row items-center gap-2 rounded-2xl bg-white px-2 py-6" style={CARD_SHADOW}>
@@ -394,14 +394,14 @@ const HomeScreen = () => {
         <HomeHeader />
         <Hero />
 
-        {/* Tiles carry 7px padding, so 9px outside them gives a 14px tile gap and 16px between blocks. */}
-        <View className="mt-[9px] flex-row flex-wrap px-[9px]">
+        {/* Tiles carry 6px padding, so 10px outside them gives a 12px tile gap and 16px between blocks. */}
+        <View className="mt-2.5 flex-row flex-wrap px-2.5">
           {shortcuts.map((s) => (
             <ShortcutTile key={s.title} item={s} />
           ))}
         </View>
 
-        <View className="gap-4 px-4 pt-[9px]">
+        <View className="gap-4 px-4 pt-2.5">
           <ClassCard onPress={() => setPickerOpen(true)} />
 
           <View className="flex-row items-center justify-between">
