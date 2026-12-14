@@ -1,22 +1,46 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Image, type ImageSourcePropType, Text, View } from 'react-native';
+import { CLASS_IMAGES } from '@/data/classImages';
 import { ContentPage, PageHeading, Paragraph, SectionHeading } from '@/components/seo/ContentPage';
 import { KNOWLEDGE_SLUGS, type KnowledgeRow, type KnowledgeSection, knowledgeBySlug } from '@/data/knowledge';
 import { dynamicRouteMetadata } from '@/seo/pages';
 import { paths } from '@/seo/slugs';
+import type { LicenseClassId } from '@/types';
 
-const Row = ({ row, last }: { row: KnowledgeRow; last: boolean }) => (
-  <View className={'flex-row items-start gap-3 py-3 ' + (last ? '' : 'border-b border-slate-100')}>
-    <View className="min-w-[76px] items-center rounded-lg bg-primary-light px-2 py-1">
-      <Text className="text-sm font-bold text-primary">{row.label}</Text>
+const classImage = (label: string) => (label in CLASS_IMAGES ? CLASS_IMAGES[label as LicenseClassId] : undefined);
+
+/** Vehicle picture with the class code on its corner, for rows that name a license class. */
+const ClassBadge = ({ label, source }: { label: string; source: ImageSourcePropType }) => (
+  <View className="mt-0.5">
+    <View className="overflow-hidden rounded-xl border border-slate-100 bg-white">
+      {/* Size as a style: width/height classes are not applied to Image on web. */}
+      <Image source={source} resizeMode="contain" style={{ width: 72, height: 48 }} />
     </View>
-    <View className="flex-1 gap-0.5">
-      <Text className="text-sm font-semibold leading-5 text-slate-900">{row.value}</Text>
-      {row.detail ? <Text className="text-xs text-slate-500">{row.detail}</Text> : null}
+    <View className="absolute -left-1.5 -top-1.5 rounded-md bg-primary px-1.5 py-px">
+      <Text className="text-2xs font-bold text-white">{label}</Text>
     </View>
   </View>
 );
+
+const Row = ({ row, last }: { row: KnowledgeRow; last: boolean }) => {
+  const image = classImage(row.label);
+  return (
+    <View className={'flex-row items-start gap-3 py-3 ' + (last ? '' : 'border-b border-slate-100')}>
+      {image ? (
+        <ClassBadge label={row.label} source={image} />
+      ) : (
+        <View className="min-w-[76px] items-center rounded-lg bg-primary-light px-2 py-1">
+          <Text className="text-sm font-bold text-primary">{row.label}</Text>
+        </View>
+      )}
+      <View className="flex-1 gap-0.5">
+        <Text className="text-sm font-semibold leading-5 text-slate-900">{row.value}</Text>
+        {row.detail ? <Text className="text-xs text-slate-500">{row.detail}</Text> : null}
+      </View>
+    </View>
+  );
+};
 
 const Section = ({ section }: { section: KnowledgeSection }) => (
   <View className="gap-1">
