@@ -18,33 +18,33 @@ export const QuizProgress = ({ current, total, answered, timeLeft }: Props) => {
   const timeColor = timeLeft !== undefined && timeLeft <= LOW_TIME_SEC ? '#dc2626' : '#334155';
 
   return (
-    <View className="gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2">
+    <View className="gap-2.5 border-b border-slate-200 bg-white px-4 py-3.5">
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-baseline gap-1">
-          <Text className="text-base font-bold" style={{ color: barColor }}>
+          <Text className="text-xl font-bold" style={{ color: barColor }}>
             {current}
           </Text>
-          <Text className="text-xs text-slate-400">/ {total} câu</Text>
-          <Text className="ml-1 text-xs text-slate-500">· đã làm {answered}</Text>
+          <Text className="text-sm text-slate-400">/ {total} câu</Text>
+          <Text className="ml-1 text-sm text-slate-500">· đã làm {answered}</Text>
         </View>
         {timeLeft !== undefined ? (
           <View
-            className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
+            className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
             style={{ backgroundColor: `${timeColor}14` }}
           >
-            <Ionicons name="time-outline" size={14} color={timeColor} />
-            <Text className="text-xs font-bold" style={{ color: timeColor, fontVariant: ['tabular-nums'] }}>
+            <Ionicons name="time-outline" size={16} color={timeColor} />
+            <Text className="text-sm font-bold" style={{ color: timeColor, fontVariant: ['tabular-nums'] }}>
               {formatTime(timeLeft)}
             </Text>
           </View>
         ) : (
-          <Text className="text-xs font-bold" style={{ color: barColor }}>
+          <Text className="text-base font-bold" style={{ color: barColor }}>
             {percent}%
           </Text>
         )}
       </View>
-      <View className="h-1.5 overflow-hidden rounded-full bg-slate-200">
-        <View className="h-1.5 rounded-full" style={{ width: `${percent}%`, backgroundColor: barColor }} />
+      <View className="h-2 overflow-hidden rounded-full bg-slate-200">
+        <View className="h-2 rounded-full" style={{ width: `${percent}%`, backgroundColor: barColor }} />
       </View>
     </View>
   );

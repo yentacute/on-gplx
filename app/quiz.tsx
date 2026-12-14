@@ -258,6 +258,12 @@ const QuizScreen = () => {
   return (
     <GestureDetector gesture={pan}>
       <View style={{ flex: 1 }}>
+        <QuizProgress
+          current={index + 1}
+          total={questions.length}
+          answered={answeredCount}
+          timeLeft={isExam ? timeLeft : undefined}
+        />
         <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
           {isExam ? (
             <Stack.Screen
@@ -278,12 +284,6 @@ const QuizScreen = () => {
               }}
             />
           ) : null}
-          <QuizProgress
-            current={index + 1}
-            total={questions.length}
-            answered={answeredCount}
-            timeLeft={isExam ? timeLeft : undefined}
-          />
           <QuestionCard
             question={question}
             selected={picked[question.id]}
