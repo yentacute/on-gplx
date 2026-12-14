@@ -40,7 +40,7 @@ export const QuestionCard = (props: Props) => {
   return (
     <View className="gap-3 rounded-2xl bg-white p-4">
       {question.isCritical ? <CriticalNotice /> : null}
-      <Text className="text-lg font-semibold leading-7 text-slate-900">{question.text}</Text>
+      <Text className="text-base font-semibold text-slate-900">{question.text}</Text>
       {images.length > 0 ? (
         <View
           className="flex-row items-center justify-center"
