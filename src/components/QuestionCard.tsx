@@ -74,13 +74,13 @@ export const QuestionCard = (props: Props) => {
             : null}
         </View>
       ) : null}
-      <View className="gap-3">
+      <View className="gap-3.5">
       {question.options.map((option, i) => (
         <Pressable
           key={i}
           disabled={showAnswer}
           onPress={() => onSelect(i)}
-          className={`rounded-xl border px-3 py-3 ${optionClass(i, props)}`}
+          className={`rounded-xl border px-3.5 py-3.5 ${optionClass(i, props)}`}
         >
           <Text
             style={{ fontFamily: INTER.medium, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
