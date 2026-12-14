@@ -394,14 +394,14 @@ const HomeScreen = () => {
         <HomeHeader />
         <Hero />
 
-        {/* Tiles carry 6px padding, so 10px outside them gives a 12px tile gap and 16px between blocks. */}
-        <View className="mt-2.5 flex-row flex-wrap px-2.5">
+        {/* Tiles carry 6px padding, so 6px above and below them gives 12px between blocks, the same as the tile gap. */}
+        <View className="mt-1.5 flex-row flex-wrap px-2.5">
           {shortcuts.map((s) => (
             <ShortcutTile key={s.title} item={s} />
           ))}
         </View>
 
-        <View className="gap-4 px-4 pt-2.5">
+        <View className="gap-3 px-4 pt-1.5">
           <ClassCard onPress={() => setPickerOpen(true)} />
 
           <View className="flex-row items-center justify-between">
