@@ -38,9 +38,9 @@ export const QuestionCard = (props: Props) => {
   const maxImageHeight = Math.min(300, Math.round(0.33 * screenHeight));
 
   return (
-    <View className="gap-2.5 rounded-2xl bg-white p-3">
+    <View className="gap-3 rounded-2xl bg-white p-4">
       {question.isCritical ? <CriticalNotice /> : null}
-      <Text className="text-base font-semibold text-slate-900">{question.text}</Text>
+      <Text className="text-lg font-semibold leading-7 text-slate-900">{question.text}</Text>
       {images.length > 0 ? (
         <View
           className="flex-row items-center justify-center"
@@ -66,16 +66,17 @@ export const QuestionCard = (props: Props) => {
             : null}
         </View>
       ) : null}
+      <View className="gap-3">
       {question.options.map((option, i) => (
         <Pressable
           key={i}
           disabled={showAnswer}
           onPress={() => onSelect(i)}
-          className={`rounded-xl border px-3 py-2.5 ${optionClass(i, props)}`}
+          className={`rounded-xl border px-3.5 py-3 ${optionClass(i, props)}`}
         >
           <Text
             style={{ fontFamily: INTER.medium }}
-            className={`text-sm font-medium leading-6 ${optionTextClass(i, props)}`}
+            className={`text-base font-medium leading-6 ${optionTextClass(i, props)}`}
           >
             <Text style={{ fontFamily: INTER.semibold }} className="font-semibold">
               {i + 1}.{' '}
@@ -84,8 +85,9 @@ export const QuestionCard = (props: Props) => {
           </Text>
         </Pressable>
       ))}
+      </View>
       {showAnswer && question.explanation ? (
-        <Text style={{ fontFamily: INTER.regular }} className="text-sm font-normal leading-6 text-slate-600">
+        <Text style={{ fontFamily: INTER.regular }} className="text-base font-normal leading-6 text-slate-600">
           <Text style={{ fontFamily: INTER.semibold }} className="font-semibold text-slate-800">
             Giải thích:{' '}
           </Text>
