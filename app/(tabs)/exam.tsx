@@ -18,9 +18,18 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 type RevealOption = { id: ExamReveal; title: string; hint: string; icon: IconName };
 
 const REVEAL_OPTIONS: RevealOption[] = [
-  { id: 'instant', title: 'Sau mỗi câu', hint: 'Biết đúng sai ngay, hợp để luyện', icon: 'flash' },
-  { id: 'end', title: 'Khi nộp bài', hint: 'Xem kết quả ở cuối, như thi thật', icon: 'flag' },
+  { id: 'end', title: 'Chấm điểm sau khi nộp bài', hint: 'Giống bài thi sát hạch', icon: 'flag' },
+  { id: 'instant', title: 'Chấm điểm ngay khi chọn đáp án', hint: 'Xem nhanh kết quả', icon: 'flash' },
 ];
+
+/** Soft lift shared with the home blocks; elevation is the Android equivalent. */
+const CARD_SHADOW = {
+  shadowColor: '#0f172a',
+  shadowOpacity: 0.08,
+  shadowRadius: 10,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 3,
+} as const;
 
 const SectionTitle = ({ children }: { children: string }) => (
   <Text role="heading" aria-level={2} className="mt-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{children}</Text>
@@ -45,11 +54,16 @@ type StartExamDialogProps = {
   onCancel: () => void;
 };
 
-const DialogStat = ({ value, label }: { value: string; label: string }) => (
-  <View className="flex-1 items-center gap-0.5 rounded-2xl bg-slate-50 py-2.5">
-    <Text className="text-lg font-bold text-slate-900">{value}</Text>
-    <Text className="text-xs text-slate-500">{label}</Text>
+/** One label/value line of the exam facts table. */
+const InfoRow = ({ label, value, danger = false, last = false }: { label: string; value: string; danger?: boolean; last?: boolean }) => (
+  <View className={'flex-row items-center justify-between gap-3 py-3 ' + (last ? '' : 'border-b border-slate-200')}>
+    <Text className={'flex-1 text-base ' + (danger ? 'text-red-700' : 'text-slate-800')}>{label}</Text>
+    <Text className={'text-base font-semibold ' + (danger ? 'text-red-700' : 'text-primary')}>{value}</Text>
   </View>
+);
+
+const DialogSectionTitle = ({ children }: { children: string }) => (
+  <Text className="text-sm font-medium uppercase tracking-wide text-slate-500">{children}</Text>
 );
 
 const RevealChoice = ({
@@ -66,26 +80,23 @@ const RevealChoice = ({
     accessibilityRole="radio"
     accessibilityState={{ checked: selected }}
     className={
-      'flex-row items-center gap-3 rounded-2xl border-2 px-3 py-2.5 ' +
-      (selected ? 'border-primary bg-primary-light' : 'border-slate-200 bg-white')
+      'flex-row items-center gap-3 rounded-2xl px-4 py-3.5 ' +
+      (selected ? 'border-2 border-blue-800 bg-white' : 'border border-slate-200 bg-white')
     }
   >
-    <View className={'h-9 w-9 items-center justify-center rounded-full ' + (selected ? 'bg-primary' : 'bg-slate-100')}>
-      <Ionicons name={option.icon} size={18} color={selected ? '#ffffff' : '#64748b'} />
-    </View>
-    <View className="flex-1">
-      <Text className="text-base font-semibold text-slate-900">{option.title}</Text>
-      <Text className="text-xs text-slate-500">{option.hint}</Text>
+    <View className="flex-1 gap-0.5">
+      <Text className="text-base font-medium text-slate-900">{option.title}</Text>
+      <Text className="text-sm text-slate-500">{option.hint}</Text>
     </View>
     <Ionicons
-      name={selected ? 'radio-button-on' : 'radio-button-off'}
-      size={22}
-      color={selected ? '#2563eb' : '#cbd5e1'}
+      name={selected ? 'checkmark-circle' : 'ellipse-outline'}
+      size={26}
+      color={selected ? '#1e40af' : '#94a3b8'}
     />
   </Pressable>
 );
 
-/** Asked before a new exam starts: shows the exam structure and how answers are revealed. */
+/** Asked before a new exam starts: the exam facts, then how it is graded. */
 const StartExamDialog = ({
   examId,
   licenseClass,
@@ -103,34 +114,32 @@ const StartExamDialog = ({
         backgroundColor: 'rgba(15,23,42,0.55)',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 20,
+        padding: 16,
       }}
     >
       {/* Swallow taps inside the card so only the backdrop closes the dialog. */}
-      <Pressable onPress={() => {}} className="w-full max-w-[380px] gap-4 rounded-3xl bg-white p-5">
-        <View className="flex-row items-center gap-3">
-          <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary-light">
-            <Ionicons name={examId === undefined ? 'shuffle' : 'document-text'} size={24} color="#2563eb" />
-          </View>
-          <View className="flex-1">
-            <Text className="text-lg font-semibold text-slate-900">
-              {examId === undefined ? 'Đề ngẫu nhiên' : `Đề số ${examId}`}
-            </Text>
-            <Text className="text-sm text-slate-500">Thi thử hạng {licenseClass}</Text>
-          </View>
+      <Pressable onPress={() => {}} className="w-full max-w-[400px] gap-4 rounded-3xl bg-slate-50 p-5">
+        <View className="flex-row items-center justify-between gap-3">
+          <Text className="flex-1 text-xl font-semibold text-slate-900">
+            {examId === undefined ? `Đề ngẫu nhiên hạng ${licenseClass}` : `Đề số ${examId} hạng ${licenseClass}`}
+          </Text>
           <Pressable onPress={onCancel} hitSlop={10} accessibilityLabel="Đóng">
-            <Ionicons name="close" size={22} color="#94a3b8" />
+            <Ionicons name="close" size={24} color="#64748b" />
           </Pressable>
         </View>
 
-        <View className="flex-row gap-2">
-          <DialogStat value={String(rules.questionCount)} label="câu hỏi" />
-          <DialogStat value={String(rules.durationSec / 60)} label="phút" />
-          <DialogStat value={`${rules.passCount}/${rules.questionCount}`} label="để đạt" />
+        <View className="gap-2">
+          <DialogSectionTitle>Thông tin</DialogSectionTitle>
+          <View className="rounded-2xl bg-white px-4" style={CARD_SHADOW}>
+            <InfoRow label="Số lượng câu hỏi" value={`${rules.questionCount} câu`} />
+            <InfoRow label="Thời gian làm bài" value={`${rules.durationSec / 60} phút`} />
+            <InfoRow label="Điểm đạt tối thiểu" value={`${rules.passCount} điểm`} />
+            <InfoRow label="Câu điểm liệt" value="Sai là trượt" danger last />
+          </View>
         </View>
 
         <View className="gap-2">
-          <Text className="text-sm font-semibold text-slate-700">Cách xem đáp án</Text>
+          <DialogSectionTitle>Chế độ chấm điểm</DialogSectionTitle>
           {REVEAL_OPTIONS.map((option) => (
             <RevealChoice
               key={option.id}
@@ -147,13 +156,17 @@ const StartExamDialog = ({
   </Modal>
 );
 
-const examStatus = (score?: ExamScore, draft?: ExamDraft) => {
-  if (draft) return { text: `⏱ ${formatTime(draft.remainingSec)}`, color: '#2563eb', tint: '#eff6ff' };
-  if (!score) return { text: 'Chưa làm', color: '#64748b', tint: '#ffffff' };
-  if (score.passed) return { text: `${score.correct}/${score.total} Đạt`, color: '#16a34a', tint: '#f0fdf4' };
-  return { text: `${score.correct}/${score.total} Trượt`, color: '#dc2626', tint: '#fef2f2' };
+type ExamStatus = { text?: string; icon?: IconName; color: string; tint: string };
+
+const examStatus = (score?: ExamScore, draft?: ExamDraft): ExamStatus => {
+  if (draft) return { text: formatTime(draft.remainingSec), icon: 'time', color: '#2563eb', tint: '#eff6ff' };
+  if (!score) return { color: '#0f172a', tint: '#ffffff' };
+  const text = `${score.correct}/${score.total} câu`;
+  if (score.passed) return { text, icon: 'checkmark-circle', color: '#15803d', tint: '#f0fdf4' };
+  return { text, icon: 'close-circle', color: '#b91c1c', tint: '#fef2f2' };
 };
 
+/** Three to a row: "Đề thi số", a large number, then the last score once taken. */
 const ExamTile = ({
   exam,
   score,
@@ -167,27 +180,28 @@ const ExamTile = ({
 }) => {
   const status = examStatus(score, draft);
   return (
-    <View style={{ width: '25%', paddingHorizontal: 5, paddingVertical: 5 }}>
+    <View style={{ width: '33.333%', padding: 6 }}>
       <Pressable
         onPress={onPress}
+        accessibilityLabel={`Đề thi số ${exam.id}${status.text ? `, ${status.text}` : ''}`}
         style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] })}
       >
         <View
-          className="items-center gap-0.5 rounded-2xl border px-0.5 py-2.5"
-          style={{
-            borderColor: status.color === '#64748b' ? '#e2e8f0' : `${status.color}55`,
-            backgroundColor: status.tint,
-          }}
+          className="aspect-square items-center justify-center gap-1 rounded-2xl px-1"
+          style={[CARD_SHADOW, { backgroundColor: status.tint }]}
         >
-          <Text className="text-base font-semibold text-slate-900">Đề {exam.id}</Text>
-          <Text
-            className="text-xs font-semibold"
-            style={{ color: status.color }}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-          >
-            {status.text}
+          <Text className="text-sm text-slate-600">Đề thi số</Text>
+          <Text className="text-3xl font-bold text-slate-900" style={{ fontVariant: ['tabular-nums'] }}>
+            {exam.id}
           </Text>
+          {status.text ? (
+            <View className="flex-row items-center gap-1">
+              {status.icon ? <Ionicons name={status.icon} size={14} color={status.color} /> : null}
+              <Text className="text-xs font-semibold" style={{ color: status.color }} numberOfLines={1}>
+                {status.text}
+              </Text>
+            </View>
+          ) : null}
         </View>
       </Pressable>
     </View>
@@ -267,7 +281,7 @@ const ExamScreen = () => {
       />
 
       <SectionTitle>Danh sách đề thi</SectionTitle>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5, marginVertical: -5 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6, marginVertical: -6 }}>
         {exams.map((exam) => (
           <ExamTile
             key={exam.id}
