@@ -13,6 +13,8 @@ type Props = {
 };
 
 const IMAGE_GAP = 8;
+/** One step above the 15px body-small size: easier to read without crowding the screen. */
+const ANSWER_FONT_SIZE = 16;
 
 const optionClass = (index: number, { selected, showAnswer, question }: Props) => {
   if (showAnswer && index === question.answer) return 'border-success bg-green-50';
@@ -38,7 +40,7 @@ export const QuestionCard = (props: Props) => {
   const maxImageHeight = Math.min(300, Math.round(0.33 * screenHeight));
 
   return (
-    <View className="gap-3 rounded-2xl bg-white p-4">
+    <View className="gap-3 rounded-2xl bg-white p-3.5">
       {question.isCritical ? <CriticalNotice /> : null}
       <Text className="text-base font-semibold text-slate-900">{question.text}</Text>
       {images.length > 0 ? (
@@ -72,11 +74,11 @@ export const QuestionCard = (props: Props) => {
           key={i}
           disabled={showAnswer}
           onPress={() => onSelect(i)}
-          className={`rounded-xl border px-3.5 py-3 ${optionClass(i, props)}`}
+          className={`rounded-xl border px-3 py-3 ${optionClass(i, props)}`}
         >
           <Text
-            style={{ fontFamily: INTER.medium }}
-            className={`text-base font-medium leading-6 ${optionTextClass(i, props)}`}
+            style={{ fontFamily: INTER.medium, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
+            className={`font-medium ${optionTextClass(i, props)}`}
           >
             <Text style={{ fontFamily: INTER.semibold }} className="font-semibold">
               {i + 1}.{' '}
@@ -87,7 +89,10 @@ export const QuestionCard = (props: Props) => {
       ))}
       </View>
       {showAnswer && question.explanation ? (
-        <Text style={{ fontFamily: INTER.regular }} className="text-base font-normal leading-6 text-slate-600">
+        <Text
+          style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
+          className="font-normal text-slate-600"
+        >
           <Text style={{ fontFamily: INTER.semibold }} className="font-semibold text-slate-800">
             Giải thích:{' '}
           </Text>
