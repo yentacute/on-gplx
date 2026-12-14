@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useQuestions } from '@/api/queries';
@@ -34,6 +36,11 @@ type Params = {
 type Picked = Record<number, number>;
 
 const SWIPE_DISTANCE = 60;
+/** A fast flick (px/s) changes question even if the drag was short. */
+const SWIPE_VELOCITY = 600;
+const SLIDE_OUT = { duration: 160, easing: Easing.in(Easing.quad) };
+const SLIDE_IN = { duration: 220, easing: Easing.out(Easing.cubic) };
+const SNAP_BACK = { damping: 20, stiffness: 220 };
 
 const WrongAnswers = ({ questions, picked }: { questions: Question[]; picked: Picked }) => {
   const wrong = questions.filter((q) => picked[q.id] !== q.answer);
@@ -159,33 +166,67 @@ const QuizScreen = () => {
 
   const examRunning = isExam && !finished && questions.length > 0;
 
-  // Swipe left/right to move between questions.
-  const swipeRef = useRef({ next: () => {}, prev: () => {} });
-  swipeRef.current = {
-    next: () => setIndex((i) => Math.min(i + 1, questions.length - 1)),
-    prev: () => setIndex((i) => Math.max(i - 1, 0)),
+  // Swipe left/right to move between questions: the page follows the finger on the UI thread,
+  // then slides out and the next question slides in from the other side.
+  const { width: screenWidth } = useWindowDimensions();
+  const translateX = useSharedValue(0);
+  const canPrev = useSharedValue(false);
+  const canNext = useSharedValue(false);
+  useEffect(() => {
+    canPrev.value = index > 0;
+    canNext.value = index < questions.length - 1;
+  }, [index, questions.length, canPrev, canNext]);
+
+  const slideTo = (step: 1 | -1) => {
+    setIndex((i) => Math.min(Math.max(i + step, 0), questions.length - 1));
+    // The new question enters from the side opposite to where the old one left.
+    translateX.value = step * screenWidth * 0.35;
+    translateX.value = withTiming(0, SLIDE_IN);
   };
+  const slideRef = useRef(slideTo);
+  slideRef.current = slideTo;
+  const goTo = (step: 1 | -1) => slideRef.current(step);
+
   // Ignore option taps that are really the end of a swipe.
   const swipingRef = useRef(false);
+  const setSwiping = (value: boolean) => {
+    if (value) swipingRef.current = true;
+    else setTimeout(() => (swipingRef.current = false), 50);
+  };
   const pan = usePanGesture({
-    activeOffsetX: [-25, 25],
+    activeOffsetX: [-20, 20],
     failOffsetY: [-15, 15],
     cancelsJSResponder: true,
-    runOnJS: true,
     onActivate: () => {
-      swipingRef.current = true;
+      'worklet';
+      scheduleOnRN(setSwiping, true);
     },
-    onFinalize: () => {
-      setTimeout(() => {
-        swipingRef.current = false;
-      }, 50);
+    onUpdate: (event) => {
+      'worklet';
+      const blocked = (event.translationX < 0 && !canNext.value) || (event.translationX > 0 && !canPrev.value);
+      // Rubber-band at the first and last question.
+      translateX.value = blocked ? event.translationX * 0.25 : event.translationX;
     },
     onDeactivate: (event) => {
-      if (event.canceled) return;
-      if (event.translationX <= -SWIPE_DISTANCE) swipeRef.current.next();
-      else if (event.translationX >= SWIPE_DISTANCE) swipeRef.current.prev();
+      'worklet';
+      const flick = Math.abs(event.velocityX) > SWIPE_VELOCITY;
+      const goNext = (event.translationX <= -SWIPE_DISTANCE || (flick && event.velocityX < 0)) && canNext.value;
+      const goPrev = (event.translationX >= SWIPE_DISTANCE || (flick && event.velocityX > 0)) && canPrev.value;
+      if (!goNext && !goPrev) {
+        translateX.value = withSpring(0, SNAP_BACK);
+        return;
+      }
+      const step = goNext ? 1 : -1;
+      translateX.value = withTiming(-step * screenWidth, SLIDE_OUT, (done) => {
+        if (done) scheduleOnRN(goTo, step);
+      });
+    },
+    onFinalize: () => {
+      'worklet';
+      scheduleOnRN(setSwiping, false);
     },
   });
+  const slideStyle = useAnimatedStyle(() => ({ transform: [{ translateX: translateX.value }] }));
 
   useEffect(() => {
     if (!examRunning) return;
@@ -278,6 +319,7 @@ const QuizScreen = () => {
           answered={answeredCount}
           timeLeft={isExam ? timeLeft : undefined}
         />
+        <Animated.View style={[{ flex: 1 }, slideStyle]} className="bg-slate-50">
         <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
           {isExam ? (
             <Stack.Screen
@@ -338,6 +380,7 @@ const QuizScreen = () => {
             onContinue={() => setDialog(null)}
           />
         </ScrollView>
+        </Animated.View>
         <View
           className="gap-3 border-t border-slate-200 bg-white px-3 pt-4"
           style={{ paddingBottom: insets.bottom + 14 }}
@@ -349,13 +392,13 @@ const QuizScreen = () => {
               label="Câu trước"
               icon="chevron-back"
               disabled={index === 0}
-              onPress={() => setIndex((i) => i - 1)}
+              onPress={() => goTo(-1)}
             />
             <AppButton
               flex
               label={isLast ? 'Nộp bài' : 'Câu sau'}
               icon={isLast ? 'checkmark-done' : 'chevron-forward'}
-              onPress={() => (isLast ? submit() : setIndex((i) => i + 1))}
+              onPress={() => (isLast ? submit() : goTo(1))}
             />
           </View>
           <Text className="text-center text-xs text-slate-400">Vuốt sang trái hoặc phải để chuyển câu</Text>

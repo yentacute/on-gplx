@@ -22,7 +22,7 @@ const optionClass = (index: number, { selected, showAnswer, question }: Props) =
   if (showAnswer && index === question.answer) return 'border border-success bg-green-50 px-3.5 py-3.5';
   if (showAnswer && index === selected) return 'border border-danger bg-red-50 px-3.5 py-3.5';
   // 2px ring with 1px less padding, so the text doesn't shift when picked.
-  if (index === selected) return 'border-2 border-primary-dark bg-white px-[13px] py-[13px]';
+  if (index === selected) return 'border-2 border-blue-800 bg-white px-[13px] py-[13px]';
   return 'border border-slate-200 bg-white px-3.5 py-3.5';
 };
 
@@ -39,7 +39,7 @@ const isRevealedCorrect = (index: number, { showAnswer, question }: Props) => sh
 const badgeClass = (index: number, { selected, showAnswer, question }: Props) => {
   if (showAnswer && index === question.answer) return 'border-success bg-success';
   if (showAnswer && index === selected) return 'border-danger bg-danger';
-  if (index === selected) return 'border-primary-dark bg-primary-dark';
+  if (index === selected) return 'border-blue-800 bg-blue-800';
   return 'border-slate-900 bg-white';
 };
 
@@ -124,7 +124,7 @@ export const QuestionCard = (props: Props) => {
               onPress={onConfirm}
               accessibilityRole="button"
               accessibilityLabel="Xác nhận đáp án"
-              className="flex-row items-center gap-1.5 self-end rounded-lg bg-primary-dark px-4 py-2 active:opacity-80"
+              className="flex-row items-center gap-1.5 self-end rounded-lg bg-blue-800 px-4 py-2 active:opacity-80"
             >
               <Ionicons name="checkmark" size={18} color="#fff" />
               <Text style={{ fontFamily: INTER.semibold }} className="text-sm font-semibold text-white">
