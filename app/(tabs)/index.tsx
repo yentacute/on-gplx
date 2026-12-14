@@ -257,7 +257,7 @@ type Shortcut = { href: Href; title: string; subtitle: string; icon: IconName; c
 
 /** Two-column tile: tinted icon, title and one line under it. */
 const ShortcutTile = ({ item }: { item: Shortcut }) => (
-  <View className="w-1/2 p-2">
+  <View className="w-1/2 p-[7px]">
     <Link href={item.href} asChild>
       <Pressable accessibilityLabel={item.title} className="active:opacity-80">
         <View className="flex-row items-center gap-2 rounded-2xl bg-white px-2 py-5 shadow-sm shadow-slate-900/10">
@@ -384,7 +384,7 @@ const HomeScreen = () => {
         <HomeHeader />
         <Hero />
 
-        <View className="mt-1 flex-row flex-wrap px-2">
+        <View className="mt-1 flex-row flex-wrap px-[9px]">
           {shortcuts.map((s) => (
             <ShortcutTile key={s.title} item={s} />
           ))}
