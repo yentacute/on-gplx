@@ -164,15 +164,15 @@ const HERO_IMAGE = require('../../assets/images/hero-car.jpg');
 const HomeHeader = () => {
   const { data: questions } = useQuestions();
   return (
-    <View className="flex-row items-center gap-3 px-4 pb-3 pt-2">
-      <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary shadow-sm shadow-primary/40">
-        <Ionicons name="car-sport" size={24} color="#ffffff" />
+    <View className="flex-row items-center gap-3 px-4 pb-5 pt-5">
+      <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary shadow-sm shadow-primary/40">
+        <Ionicons name="car-sport" size={26} color="#ffffff" />
       </View>
       <View className="flex-1">
         <Text role="heading" aria-level={1} className="text-2xl font-bold text-slate-900">
           Ôn thi GPLX
         </Text>
-        <Text className="text-xs text-slate-500">
+        <Text className="mt-0.5 text-xs text-slate-500">
           {questions?.length ?? 600} câu hỏi · Học đúng - Thi dễ - Đậu chắc
         </Text>
       </View>
