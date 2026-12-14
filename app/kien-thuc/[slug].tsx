@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { Image, type ImageSourcePropType, Text, View } from 'react-native';
+import { ClassGrid } from '@/components/knowledge/ClassGrid';
 import { CLASS_IMAGES } from '@/data/classImages';
 import { ContentPage, PageHeading, Paragraph, SectionHeading } from '@/components/seo/ContentPage';
 import { KNOWLEDGE_SLUGS, type KnowledgeRow, type KnowledgeSection, knowledgeBySlug } from '@/data/knowledge';
@@ -62,6 +63,9 @@ const Section = ({ section }: { section: KnowledgeSection }) => (
   </View>
 );
 
+/** The license classes topic is shown as a picture grid instead of a table. */
+const CLASSES_SLUG = 'hang-gplx';
+
 const KnowledgePage = () => {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const topic = knowledgeBySlug(slug);
@@ -69,13 +73,26 @@ const KnowledgePage = () => {
 
   return (
     <ContentPage trail={[{ name: topic.short, path: paths.knowledge(topic.slug) }]}>
-      <View className="gap-2 rounded-2xl border border-slate-200 bg-white p-4">
-        <PageHeading>{topic.title}</PageHeading>
-        <Paragraph>{topic.intro}</Paragraph>
-      </View>
-      {topic.sections.map((section) => (
-        <Section key={section.heading} section={section} />
-      ))}
+      {topic.slug === CLASSES_SLUG ? (
+        <>
+          <View className="gap-1">
+            <PageHeading>Bạn được lái xe gì?</PageHeading>
+            <Text className="text-sm text-slate-500">Tra cứu theo hạng giấy phép lái xe.</Text>
+          </View>
+          <ClassGrid />
+          <Paragraph>{topic.intro}</Paragraph>
+        </>
+      ) : (
+        <>
+          <View className="gap-2 rounded-2xl border border-slate-200 bg-white p-4">
+            <PageHeading>{topic.title}</PageHeading>
+            <Paragraph>{topic.intro}</Paragraph>
+          </View>
+          {topic.sections.map((section) => (
+            <Section key={section.heading} section={section} />
+          ))}
+        </>
+      )}
       <Text className="px-1 pb-4 text-xs text-slate-500">Căn cứ: {topic.source}</Text>
     </ContentPage>
   );
