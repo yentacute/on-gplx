@@ -35,14 +35,6 @@ const SectionTitle = ({ children }: { children: string }) => (
   <Text role="heading" aria-level={2} className="mt-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{children}</Text>
 );
 
-/** Small icon + value pill in the hero, e.g. "30 câu". */
-const HeroFact = ({ icon, text }: { icon: IconName; text: string }) => (
-  <View className="flex-row items-center gap-1 rounded-full bg-white/15 px-2.5 py-1">
-    <Ionicons name={icon} size={13} color="#ffffff" />
-    <Text className="text-xs font-semibold text-white">{text}</Text>
-  </View>
-);
-
 type StartExamDialogProps = {
   /** Fixed exam number, or undefined for a random exam. */
   examId?: number;
@@ -231,46 +223,8 @@ const ExamScreen = () => {
     else setPending({ examId });
   };
 
-  const passedCount = exams.filter((e) => scoreOf(e)?.passed).length;
-  // Resume a saved exam first, otherwise suggest the first one not passed yet.
-  const nextExam = exams.find((e) => draftOf(e)) ?? exams.find((e) => !scoreOf(e)?.passed) ?? exams[0];
-  const hasDraft = nextExam ? Boolean(draftOf(nextExam)) : false;
-
   return (
     <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
-      <View className="gap-3 rounded-2xl bg-primary p-4">
-        <View className="flex-row items-start justify-between gap-2">
-          <View className="flex-1 gap-0.5">
-            <Text className="text-xl font-semibold text-white">Thi thử lý thuyết</Text>
-            <Text className="text-sm text-white/80">
-              Hạng {licenseClass} · {exams.length} đề · sai câu điểm liệt là trượt
-            </Text>
-          </View>
-          <View className="items-end">
-            <Text className="text-xl font-bold text-white">
-              {passedCount}/{exams.length}
-            </Text>
-            <Text className="text-xs text-white/80">đề đã đạt</Text>
-          </View>
-        </View>
-        <View className="h-1.5 overflow-hidden rounded-full bg-white/20">
-          <View className="h-full rounded-full bg-white" style={{ width: `${(passedCount / exams.length) * 100}%` }} />
-        </View>
-        <View className="flex-row flex-wrap gap-2">
-          <HeroFact icon="document-text" text={`${classRules.questionCount} câu`} />
-          <HeroFact icon="time" text={`${classRules.durationSec / 60} phút`} />
-          <HeroFact icon="checkmark-circle" text={`Đạt ${classRules.passCount}/${classRules.questionCount}`} />
-        </View>
-        {nextExam ? (
-          <AppButton
-            variant="light"
-            icon="play"
-            label={hasDraft ? `Tiếp tục làm · Đề số ${nextExam.id}` : `Bắt đầu thi thử · Đề số ${nextExam.id}`}
-            onPress={() => openExam(nextExam.id)}
-          />
-        ) : null}
-      </View>
-
       <MenuCard
         title="Đề ngẫu nhiên"
         description="Mỗi lần một đề mới"
