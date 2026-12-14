@@ -7,18 +7,18 @@ type AgeCard = { age: number; title: string; classes: string; icon: IconName; bg
 
 const SMALL_CARDS: [AgeCard, AgeCard][] = [
   [
-    { age: 16, title: 'Xe gắn máy', classes: 'Dưới 50 cm³', icon: 'bicycle', bg: '#e6f0ea', fg: '#1f5f3f' },
-    { age: 18, title: 'Mô tô, ô tô', classes: 'A1, A, B1, B, C1', icon: 'car-outline', bg: '#e1ebfb', fg: '#1d4ed8' },
+    { age: 16, title: 'Xe gắn máy', classes: 'Dưới 50 cm³', icon: 'bicycle', bg: '#dcfce7', fg: '#16a34a' },
+    { age: 18, title: 'Mô tô, ô tô', classes: 'A1, A, B1, B, C1', icon: 'car-outline', bg: '#dbeafe', fg: '#2563eb' },
   ],
   [
-    { age: 24, title: 'Xe khách', classes: 'D1, D2, C1E, CE', icon: 'bus-outline', bg: '#efe8f6', fg: '#6b4c9a' },
-    { age: 27, title: 'Xe khách lớn', classes: 'D, D1E, D2E, DE', icon: 'bus', bg: '#e2e8ef', fg: '#3b5270' },
+    { age: 24, title: 'Xe khách', classes: 'D1, D2, C1E, CE', icon: 'bus-outline', bg: '#ede9fe', fg: '#7c3aed' },
+    { age: 27, title: 'Xe khách lớn', classes: 'D, D1E, D2E, DE', icon: 'bus', bg: '#e0f2fe', fg: '#0284c7' },
   ],
 ];
 
 const TRUCK = require('../../../assets/images/classes/truck-light.jpg');
 
-const WIDE_CARD: AgeCard = { age: 21, title: 'Ô tô tải, kéo rơ-moóc', classes: 'C · BE', icon: 'cube-outline', bg: '#fdf0dc', fg: '#8a5a1c' };
+const WIDE_CARD: AgeCard = { age: 21, title: 'Ô tô tải, kéo rơ-moóc', classes: 'C · BE', icon: 'cube-outline', bg: '#ffedd5', fg: '#ea580c' };
 
 const AgeNumber = ({ card, size }: { card: AgeCard; size: number }) => (
   <View className="flex-row items-baseline gap-1">
@@ -78,24 +78,24 @@ export const AgeBento = () => (
         <SmallCard key={card.age} card={card} />
       ))}
     </View>
-    <View className="gap-3 rounded-2xl bg-[#24324a] p-4">
-      <Text className="text-sm font-semibold text-slate-200">Giới hạn tuổi tối đa</Text>
+    <View className="gap-3 rounded-2xl bg-primary p-4">
+      <Text className="text-sm font-semibold text-blue-100">Giới hạn tuổi tối đa</Text>
       <View className="flex-row items-center">
         <View className="flex-1 items-center">
           <Text className="font-bold text-white" style={{ fontSize: 48, lineHeight: 54 }}>
             57
           </Text>
-          <Text className="text-sm text-slate-300">Nam</Text>
+          <Text className="text-sm text-blue-100">Nam</Text>
         </View>
         <View className="h-12 w-px bg-white/20" />
         <View className="flex-1 items-center">
           <Text className="font-bold text-white" style={{ fontSize: 48, lineHeight: 54 }}>
             55
           </Text>
-          <Text className="text-sm text-slate-300">Nữ</Text>
+          <Text className="text-sm text-blue-100">Nữ</Text>
         </View>
       </View>
-      <Text className="text-center text-xs text-slate-300">Lái ô tô chở người trên 29 chỗ, xe giường nằm</Text>
+      <Text className="text-center text-xs text-blue-100">Lái ô tô chở người trên 29 chỗ, xe giường nằm</Text>
     </View>
   </View>
 );
