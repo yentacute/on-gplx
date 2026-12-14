@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import { type ComponentProps, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { AppButton } from '@/components/AppButton';
-import { MenuCard } from '@/components/MenuCard';
 import { examRulesFor, fixedExamKey, fixedExamsFor, formatTime } from '@/lib/exam';
 import { routeMetadata } from '@/seo/pages';
 import { paths } from '@/seo/slugs';
@@ -225,15 +224,6 @@ const ExamScreen = () => {
 
   return (
     <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
-      <MenuCard
-        title="Đề ngẫu nhiên"
-        description="Mỗi lần một đề mới"
-        icon="shuffle"
-        color="#7c3aed"
-        badge={`${classRules.durationSec / 60} phút`}
-        onPress={() => openExam()}
-      />
-
       <SectionTitle>Danh sách đề thi</SectionTitle>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6, marginVertical: -6 }}>
         {exams.map((exam) => (
