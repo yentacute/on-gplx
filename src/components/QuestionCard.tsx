@@ -52,14 +52,13 @@ export const QuestionCard = (props: Props) => {
 
   return (
     <View className="gap-3 rounded-2xl bg-white p-3.5">
-      <Text className="text-[18px] font-semibold leading-[26px] text-slate-900">
-        {question.isCritical ? (
-          <Text accessibilityLabel="Câu điểm liệt" className="text-danger">
-            <Ionicons name="star" size={16} color="#dc2626" />{' '}
-          </Text>
-        ) : null}
-        {question.text}
-      </Text>
+      {question.isCritical ? (
+        <View className="-mb-1 flex-row items-center gap-1">
+          <Ionicons name="star" size={14} color="#dc2626" />
+          <Text className="text-sm font-semibold text-danger">Câu điểm liệt</Text>
+        </View>
+      ) : null}
+      <Text className="text-[18px] font-semibold leading-[26px] text-slate-900">{question.text}</Text>
       {images.length > 0 ? (
         <View
           className="flex-row items-center justify-center"
