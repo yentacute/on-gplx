@@ -26,9 +26,9 @@ const GUIDE_LINKS: { href: Href; label: string }[] = [
   // The answer-lookup pages are for search visitors; the app keeps its original links.
   ...(Platform.OS === 'web'
     ? [
-        { href: '/600-cau-hoi' as Href, label: '600 câu hỏi có đáp án' },
-        { href: '/cau-diem-liet' as Href, label: '60 câu điểm liệt' },
-      ]
+      { href: '/600-cau-hoi' as Href, label: '600 câu hỏi có đáp án' },
+      { href: '/cau-diem-liet' as Href, label: '60 câu điểm liệt' },
+    ]
     : []),
   { href: '/practice', label: 'Ôn tập 600 câu' },
   { href: '/exam', label: 'Thi thử có chấm điểm' },
@@ -42,7 +42,7 @@ const CARD_SHADOW = {
   shadowColor: '#0f172a',
   shadowOpacity: 0.08,
   shadowRadius: 10,
-  shadowOffset: { width: 0, height: 4 },
+  shadowOffset: { width: 1, height: 1 },
   elevation: 3,
 } as const;
 
@@ -263,37 +263,75 @@ const Hero = () => {
   );
 };
 
-type Shortcut = { href: Href; title: string; subtitle: string; icon: IconName; color: string; badge?: number };
 
+type Shortcut = {
+  href: Href;
+  title: string;
+  subtitle: string;
+  icon: IconName;
+  color: string;
+  badge?: number;
+  backgroundColor?: string;
+  titleColor?: string;
+  subtitleColor?: string;
+  iconColor?: string;
+  iconBackgroundColor?: string;
+};
 /** Two-column tile: tinted icon, title and one line under it. */
 const ShortcutTile = ({ item }: { item: Shortcut }) => (
-  <View className="w-1/2 p-1.5">
-    <Link href={item.href} asChild>
-      <Pressable accessibilityLabel={item.title} className="active:opacity-80">
-        <View className="flex-row items-center gap-2 rounded-2xl bg-white px-2 py-6" style={CARD_SHADOW}>
-          <View className="h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: `${item.color}1a` }}>
-            <Ionicons name={item.icon} size={20} color={item.color} />
-            {item.badge ? (
-              <View
-                className="absolute -right-1.5 -top-1.5 min-w-[20px] items-center rounded-full border-2 border-white px-1"
-                style={{ backgroundColor: item.color }}
-              >
-                <Text className="text-2xs font-bold text-white">{item.badge > 99 ? '99+' : item.badge}</Text>
-              </View>
-            ) : null}
-          </View>
-          <View className="flex-1">
-            <Text className="text-base font-semibold text-slate-900" numberOfLines={1}>
-              {item.title}
-            </Text>
-            <Text className="text-[14px] text-slate-500" numberOfLines={1}>
-              {item.subtitle}
-            </Text>
-          </View>
+  <Link href={item.href} asChild>
+    <Pressable accessibilityLabel={item.title} className="active:opacity-80">
+      <View
+        className="flex-row items-center gap-3 rounded-2xl px-3 py-5"
+        style={[
+          CARD_SHADOW,
+          { backgroundColor: item.backgroundColor ?? '#FFFFFF' },
+        ]}
+      >
+        <View
+          className="h-11 w-11 items-center justify-center rounded-xl"
+          style={{
+            backgroundColor: item.iconBackgroundColor ?? 'rgba(255,255,255,0.5)',
+          }}
+        >
+          <Ionicons
+            name={item.icon}
+            size={23}
+            color={item.iconColor ?? item.color}
+          />
+
+          {item.badge ? (
+            <View
+              className="absolute -right-1.5 -top-1.5 min-w-[20px] items-center rounded-full border-2 border-white px-1"
+              style={{ backgroundColor: item.color }}
+            >
+              <Text className="text-2xs font-bold text-white">
+                {item.badge > 99 ? '99+' : item.badge}
+              </Text>
+            </View>
+          ) : null}
         </View>
-      </Pressable>
-    </Link>
-  </View>
+
+        <View className="flex-1">
+          <Text
+            className="text-base font-bold"
+            style={{ color: item.titleColor ?? '#172554' }}
+            numberOfLines={1}
+          >
+            {item.title}
+          </Text>
+
+          <Text
+            className="mt-1 text-xs"
+            style={{ color: item.subtitleColor ?? '#475569' }}
+            numberOfLines={1}
+          >
+            {item.subtitle}
+          </Text>
+        </View>
+      </View>
+    </Pressable>
+  </Link>
 );
 
 /** Current license class; opens the class picker. */
@@ -387,7 +425,14 @@ const HomeScreen = () => {
     { href: { pathname: '/quiz', params: { mode: 'wrong' } }, title: 'Câu làm sai', subtitle: 'Ôn tập lại', icon: 'refresh', color: '#7c3aed', badge: wrongCount },
     { href: '/topics', title: 'Theo chương', subtitle: 'Luật, biển báo…', icon: 'layers-outline', color: '#16a34a' },
   ];
-
+  const CARD_THEMES = [
+    { bg: '#DCE8FC', title: '#1E40AF', subtitle: '#3B5998', icon: '#1D4ED8', iconBg: '#8FB5F5' },
+    { bg: '#DDF2E9', title: '#065F46', subtitle: '#28765B', icon: '#047857', iconBg: '#83D2B2' },
+    { bg: '#FCE9D7', title: '#9A4D0B', subtitle: '#A9672B', icon: '#C76A12', iconBg: '#F2B979' },
+    { bg: '#EAE2FA', title: '#5B21B6', subtitle: '#7651B5', icon: '#6D28D9', iconBg: '#B9A0ED' },
+    { bg: '#F8E1E9', title: '#9D174D', subtitle: '#A94C70', icon: '#BE185D', iconBg: '#E99AB8' },
+    { bg: '#DCEFF2', title: '#155E75', subtitle: '#347D8D', icon: '#0E7490', iconBg: '#83C9D6' },
+  ];
   return (
     <View className="flex-1 bg-slate-50" style={{ paddingTop: insets.top }}>
       <ScrollView className="flex-1" contentContainerClassName="pb-4">
@@ -395,12 +440,25 @@ const HomeScreen = () => {
         <Hero />
 
         {/* Tiles carry 6px padding, so 6px above and below them gives 12px between blocks, the same as the tile gap. */}
-        <View className="mt-1.5 flex-row flex-wrap px-2.5">
-          {shortcuts.map((s) => (
-            <ShortcutTile key={s.title} item={s} />
-          ))}
-        </View>
+        <View className="flex-row flex-wrap gap-3 p-4">
+          {shortcuts.map((s, index) => {
+            const theme = CARD_THEMES[index % CARD_THEMES.length];
 
+            return (
+              <View key={s.title} style={{ width: '48%' }}>
+                <ShortcutTile
+                  item={{
+                    ...s,
+                    backgroundColor: theme.bg,
+                    titleColor: theme.title,
+                    subtitleColor: theme.subtitle,
+                    iconColor: theme.icon,
+                  }}
+                />
+              </View>
+            );
+          })}
+        </View>
         <View className="gap-3 px-4 pt-1.5">
           <ClassCard onPress={() => setPickerOpen(true)} />
 
