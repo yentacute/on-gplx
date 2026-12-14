@@ -41,16 +41,14 @@ export const QuestionCard = (props: Props) => {
 
   return (
     <View className="gap-3 rounded-2xl bg-white p-3.5">
-      {question.isCritical ? (
-        <View
-          className="absolute right-3 top-3"
-          accessible
-          accessibilityLabel="Câu điểm liệt: trả lời sai là trượt, dù đủ điểm"
-        >
-          <Ionicons name="star" size={20} color="#dc2626" />
-        </View>
-      ) : null}
-      <Text className={'text-base font-semibold text-slate-900' + (question.isCritical ? ' pr-6' : '')}>{question.text}</Text>
+      <Text className="text-base font-semibold text-slate-900">
+        {question.isCritical ? (
+          <Text accessibilityLabel="Câu điểm liệt" className="text-danger">
+            <Ionicons name="star" size={15} color="#dc2626" />{' '}
+          </Text>
+        ) : null}
+        {question.text}
+      </Text>
       {images.length > 0 ? (
         <View
           className="flex-row items-center justify-center"
