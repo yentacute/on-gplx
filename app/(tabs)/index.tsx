@@ -282,21 +282,21 @@ const ShortcutTile = ({ item }: { item: Shortcut }) => (
   <Link href={item.href} asChild>
     <Pressable accessibilityLabel={item.title} className="active:opacity-80">
       <View
-        className="flex-row items-center gap-3 rounded-2xl px-3 py-5"
+        className="flex-row items-center gap-2 rounded-2xl px-3.5 py-5"
         style={[
           CARD_SHADOW,
           { backgroundColor: item.backgroundColor ?? '#FFFFFF' },
         ]}
       >
         <View
-          className="h-11 w-11 items-center justify-center rounded-xl"
+          className="h-9 w-9 items-center justify-center rounded-xl"
           style={{
             backgroundColor: item.iconBackgroundColor ?? 'rgba(255,255,255,0.5)',
           }}
         >
           <Ionicons
             name={item.icon}
-            size={23}
+            size={20}
             color={item.iconColor ?? item.color}
           />
 
@@ -445,7 +445,7 @@ const HomeScreen = () => {
             const theme = CARD_THEMES[index % CARD_THEMES.length];
 
             return (
-              <View key={s.title} style={{ width: '48%' }}>
+              <View key={s.title} style={{ flexBasis: '40%', flexGrow: 1 }}>
                 <ShortcutTile
                   item={{
                     ...s,
