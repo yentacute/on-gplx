@@ -13,8 +13,8 @@ type Props = {
 };
 
 const IMAGE_GAP = 8;
-/** Same as iOS body text (17px): comfortable for long answers without crowding the screen. */
-const ANSWER_FONT_SIZE = 17;
+/** Android body size (16px): one step under the 18px question so the question stays the focus. */
+const ANSWER_FONT_SIZE = 16;
 
 const optionClass = (index: number, { selected, showAnswer, question }: Props) => {
   if (showAnswer && index === question.answer) return 'border-success bg-green-50';
@@ -30,6 +30,17 @@ const optionTextClass = (index: number, { selected, showAnswer, question }: Prop
   if (index === selected) return 'text-primary-dark';
   return 'text-slate-800';
 };
+
+/** Number circle: outlined by default, filled with the state color once chosen or revealed. */
+const badgeClass = (index: number, { selected, showAnswer, question }: Props) => {
+  if (showAnswer && index === question.answer) return 'border-success bg-success';
+  if (showAnswer && index === selected) return 'border-danger bg-danger';
+  if (index === selected) return 'border-primary bg-primary';
+  return 'border-slate-300 bg-white';
+};
+
+const isBadgeFilled = (index: number, { selected, showAnswer, question }: Props) =>
+  index === selected || (showAnswer && index === question.answer);
 
 export const QuestionCard = (props: Props) => {
   const { question, showAnswer, onSelect } = props;
@@ -80,15 +91,20 @@ export const QuestionCard = (props: Props) => {
           key={i}
           disabled={showAnswer}
           onPress={() => onSelect(i)}
-          className={`rounded-xl border px-3.5 py-3.5 ${optionClass(i, props)}`}
+          className={`flex-row items-start gap-3 rounded-xl border px-3.5 py-3.5 ${optionClass(i, props)}`}
         >
-          <Text
-            style={{ fontFamily: INTER.medium, fontSize: ANSWER_FONT_SIZE, lineHeight: 25 }}
-            className={`font-medium ${optionTextClass(i, props)}`}
-          >
-            <Text style={{ fontFamily: INTER.semibold }} className="font-semibold">
-              {i + 1}.{' '}
+          <View className={`mt-0.5 h-6 w-6 items-center justify-center rounded-full border ${badgeClass(i, props)}`}>
+            <Text
+              style={{ fontFamily: INTER.semibold, fontSize: 13, lineHeight: 16 }}
+              className={`font-semibold ${isBadgeFilled(i, props) ? 'text-white' : 'text-slate-600'}`}
+            >
+              {i + 1}
             </Text>
+          </View>
+          <Text
+            style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 26, letterSpacing: 0.2 }}
+            className={`flex-1 font-normal ${optionTextClass(i, props)}`}
+          >
             {option}
           </Text>
         </Pressable>
@@ -96,7 +112,7 @@ export const QuestionCard = (props: Props) => {
       </View>
       {showAnswer && question.explanation ? (
         <Text
-          style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 25 }}
+          style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
           className="font-normal text-slate-600"
         >
           <Text style={{ fontFamily: INTER.semibold }} className="font-semibold text-slate-800">
