@@ -200,15 +200,15 @@ const TipsScreen = () => {
 
   return (
     <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-4 p-4 pb-8">
-      <View className="gap-3 overflow-hidden rounded-2xl bg-[#1e3a8a] p-4">
+      <View className="gap-3 overflow-hidden rounded-2xl bg-primary p-4">
         <View className="flex-row items-center gap-3">
           <View className="flex-1 gap-1.5">
-            <Text className="text-xs font-medium uppercase tracking-wide text-blue-200">Học thông minh hơn</Text>
+            <Text className="text-xs font-medium uppercase tracking-wide text-blue-100">Học thông minh hơn</Text>
             <Text className="text-2xl font-bold text-white">Mẹo nhỏ, nhớ lâu.</Text>
             <Text className="text-sm leading-5 text-blue-100">Hệ thống kiến thức trọng tâm cho kỳ thi GPLX.</Text>
           </View>
-          <View className="h-20 w-20 items-center justify-center rounded-full bg-white/10">
-            <Ionicons name="school" size={42} color="#bfdbfe" />
+          <View className="h-20 w-20 items-center justify-center rounded-full bg-white/15">
+            <Ionicons name="school" size={42} color="#ffffff" />
           </View>
         </View>
         <View className="gap-2">
