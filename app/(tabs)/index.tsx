@@ -205,18 +205,28 @@ const Hero = () => {
           <Text className="text-xl font-semibold leading-7 text-white">{'Cùng ôn thi\nGiấy phép lái xe'}</Text>
         </View>
       </View>
-      <View className="-mt-10 gap-2.5 rounded-2xl bg-white px-[18px] py-4 shadow-sm shadow-slate-900/10">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-base font-semibold text-slate-900">Tiến độ học tập</Text>
-          <Text className="text-base font-semibold text-primary">{Math.round(ratio * 100)}%</Text>
-        </View>
-        <View className="h-2 overflow-hidden rounded-full bg-slate-200">
-          <View className="h-full rounded-full bg-primary" style={{ width: `${Math.round(ratio * 100)}%` }} />
-        </View>
-        <Text className="text-sm text-slate-500">
-          {done} / {total} câu đã ôn tập
-        </Text>
-      </View>
+      {/* Tapping the card resumes practice at the first question not yet answered. */}
+      <Link href={{ pathname: '/quiz', params: { mode: 'practice', resume: '1' } }} asChild>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Tiến độ học tập, ôn tiếp câu hỏi"
+          className="-mt-10 gap-2.5 rounded-2xl bg-white px-[18px] py-4 shadow-sm shadow-slate-900/10 active:opacity-80"
+        >
+          <View className="flex-row items-center justify-between">
+            <Text className="text-base font-semibold text-slate-900">Tiến độ học tập</Text>
+            <View className="flex-row items-center gap-1">
+              <Text className="text-base font-semibold text-primary">{Math.round(ratio * 100)}%</Text>
+              <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+            </View>
+          </View>
+          <View className="h-2 overflow-hidden rounded-full bg-slate-200">
+            <View className="h-full rounded-full bg-primary" style={{ width: `${Math.round(ratio * 100)}%` }} />
+          </View>
+          <Text className="text-sm text-slate-500">
+            {done} / {total} câu đã ôn tập
+          </Text>
+        </Pressable>
+      </Link>
     </View>
   );
 };

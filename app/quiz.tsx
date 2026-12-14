@@ -26,6 +26,8 @@ type Params = {
   ids?: string;
   /** Category name to practice. */
   category?: string;
+  /** "1": open at the first question not yet answered (practice mode). */
+  resume?: string;
 };
 
 type Picked = Record<number, number>;
@@ -60,7 +62,7 @@ const WrongAnswers = ({ questions, picked }: { questions: Question[]; picked: Pi
 
 const QuizScreen = () => {
   const router = useRouter();
-  const { mode = 'practice', examId, ids, category } = useLocalSearchParams<Params>();
+  const { mode = 'practice', examId, ids, category, resume } = useLocalSearchParams<Params>();
   const { data: allQuestions, isLoading } = useQuestions();
   const { licenseClass, wrongIds, addWrong, removeWrong, markAnswered, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
     useSettings();
@@ -105,6 +107,16 @@ const QuizScreen = () => {
   const draftRestored = useRef(false);
   const [allowLeave, setAllowLeave] = useState(false);
   const pendingLeave = useRef<(() => void) | null>(null);
+
+  // "Tiến độ học tập" on the home screen opens practice at the first question not yet answered.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resume !== '1' || isExam || resumed.current || questions.length === 0) return;
+    resumed.current = true;
+    const answered = new Set(useSettings.getState().answeredIds);
+    const firstOpen = questions.findIndex((q) => !answered.has(q.id));
+    if (firstOpen > 0) setIndex(firstOpen);
+  }, [resume, isExam, questions]);
 
   // Resume a saved draft of a fixed exam once settings are loaded.
   useEffect(() => {
