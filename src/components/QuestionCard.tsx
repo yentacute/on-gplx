@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { QUESTION_IMAGES } from '@/data/questionImages';
-import { AppButton } from '@/components/AppButton';
 import { INTER } from '@/theme/inter';
 import type { Question } from '@/types';
 
@@ -11,7 +10,7 @@ type Props = {
   selected?: number;
   showAnswer: boolean;
   onSelect: (index: number) => void;
-  /** Shown under the options while a pick waits to be graded. */
+  /** Shown inside the picked option while it waits to be graded. */
   onConfirm?: () => void;
 };
 
@@ -95,31 +94,45 @@ export const QuestionCard = (props: Props) => {
           key={i}
           disabled={showAnswer}
           onPress={() => onSelect(i)}
-          className={`flex-row items-center gap-3 rounded-xl border px-3.5 py-3.5 ${optionClass(i, props)}`}
+          className={`gap-3 rounded-xl border px-3.5 py-3.5 ${optionClass(i, props)}`}
         >
-          <View className={`h-8 w-8 items-center justify-center rounded-full border ${badgeClass(i, props)}`}>
+          <View className="flex-row items-center gap-3">
+            <View className={`h-8 w-8 items-center justify-center rounded-full border ${badgeClass(i, props)}`}>
+              <Text
+                style={{ fontFamily: INTER.semibold, fontSize: 15, lineHeight: 18, textAlign: 'center' }}
+                className={`font-semibold ${isBadgeFilled(i, props) ? 'text-white' : 'text-slate-900'}`}
+              >
+                {i + 1}
+              </Text>
+            </View>
             <Text
-              style={{ fontFamily: INTER.semibold, fontSize: 15, lineHeight: 18, textAlign: 'center' }}
-              className={`font-semibold ${isBadgeFilled(i, props) ? 'text-white' : 'text-slate-900'}`}
+              style={{
+                fontFamily: isRevealedCorrect(i, props) ? INTER.bold : INTER.regular,
+                fontSize: ANSWER_FONT_SIZE,
+                lineHeight: 26,
+                letterSpacing: 0.2,
+              }}
+              className={`flex-1 ${isRevealedCorrect(i, props) ? 'font-bold' : 'font-normal'} ${optionTextClass(i, props)}`}
             >
-              {i + 1}
+              {option}
             </Text>
           </View>
-          <Text
-            style={{
-              fontFamily: isRevealedCorrect(i, props) ? INTER.bold : INTER.regular,
-              fontSize: ANSWER_FONT_SIZE,
-              lineHeight: 26,
-              letterSpacing: 0.2,
-            }}
-            className={`flex-1 ${isRevealedCorrect(i, props) ? 'font-bold' : 'font-normal'} ${optionTextClass(i, props)}`}
-          >
-            {option}
-          </Text>
+          {onConfirm && i === props.selected ? (
+            <Pressable
+              onPress={onConfirm}
+              accessibilityRole="button"
+              accessibilityLabel="Xác nhận đáp án"
+              className="flex-row items-center gap-1.5 self-end rounded-lg bg-primary px-4 py-2 active:opacity-80"
+            >
+              <Ionicons name="checkmark" size={18} color="#fff" />
+              <Text style={{ fontFamily: INTER.semibold }} className="text-sm font-semibold text-white">
+                Xác nhận
+              </Text>
+            </Pressable>
+          ) : null}
         </Pressable>
       ))}
       </View>
-      {onConfirm ? <AppButton label="Xác nhận" icon="checkmark" onPress={onConfirm} /> : null}
       {showAnswer && question.explanation ? (
         <Text
           style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
