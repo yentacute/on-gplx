@@ -20,3 +20,7 @@ expo-env.d.ts
 
 # Claude Code per-machine settings
 .claude/settings.local.json
+
+# Local exports and archives, not part of the app
+assets/*.csv
+assets/*.zip
