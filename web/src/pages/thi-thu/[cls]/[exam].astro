@@ -14,7 +14,7 @@ export const getStaticPaths = () =>
   ]);
 
 const { c, examId, ids } = Astro.props as { c: LicenseClass; examId: number; ids: number[] };
-const title = examId ? `Đề số ${examId} · Hạng ${c.id}` : `Đề ngẫu nhiên · Hạng ${c.id}`;
+const title = examId ? `Đề thi số ${examId} · Hạng ${c.id}` : `Đề ngẫu nhiên · Hạng ${c.id}`;
 ---
 
 <Base title={`Thi thử ${title}`} description={`Thi thử lý thuyết lái xe hạng ${c.id}.`} noindex app>

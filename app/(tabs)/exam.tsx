@@ -112,7 +112,7 @@ const StartExamDialog = ({
       <Pressable onPress={() => {}} className="w-full max-w-[400px] gap-4 rounded-3xl bg-slate-50 p-5">
         <View className="flex-row items-center justify-between gap-3">
           <Text className="flex-1 text-xl font-semibold text-slate-900">
-            {examId === undefined ? `Đề ngẫu nhiên hạng ${licenseClass}` : `Đề số ${examId} hạng ${licenseClass}`}
+            {examId === undefined ? `Đề ngẫu nhiên hạng ${licenseClass}` : `Đề thi số ${examId} hạng ${licenseClass}`}
           </Text>
           <Pressable onPress={onCancel} hitSlop={10} accessibilityLabel="Đóng">
             <Ionicons name="close" size={24} color="#64748b" />

@@ -21,7 +21,7 @@ export function ExamHeroProgress({ classId, examIds, examHref }: HeroProps) {
         <span style={{ width: `${pct}%` }} />
       </span>
       <a href={examHref.replace('{id}', String(next))} className="xt-hero-start">
-        <Icon name="play" size={16} className="fill-current" /> Bắt đầu thi thử · Đề số {next}
+        <Icon name="play" size={16} className="fill-current" /> Bắt đầu thi thử · Đề thi số {next}
       </a>
     </>
   );
