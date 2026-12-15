@@ -29,6 +29,8 @@ type SettingsActions = {
   clearExamDraft: (examKey: string) => void;
   addWrong: (ids: number[]) => void;
   markAnswered: (ids: number[]) => void;
+  /** Forgets that these questions were answered, e.g. when practice restarts from the beginning. */
+  unmarkAnswered: (ids: number[]) => void;
   markTipRead: (key: string) => void;
   removeWrong: (ids: number[]) => void;
   reset: () => void;
@@ -76,6 +78,11 @@ export const useSettings = create<SettingsData & SettingsActions>()(
           const known = new Set(state.answeredIds);
           const added = ids.filter((id) => !known.has(id));
           return added.length > 0 ? { answeredIds: [...state.answeredIds, ...added] } : {};
+        }),
+      unmarkAnswered: (ids) =>
+        set((state) => {
+          const drop = new Set(ids);
+          return { answeredIds: state.answeredIds.filter((id) => !drop.has(id)) };
         }),
       markTipRead: (key) => set((state) => (state.readTips.includes(key) ? {} : { readTips: [...state.readTips, key] })),
       removeWrong: (ids) => set((state) => ({ wrongIds: state.wrongIds.filter((id) => !ids.includes(id)) })),
