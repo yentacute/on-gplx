@@ -50,7 +50,8 @@ const heading = `Thi thử lý thuyết lái xe hạng ${c.id}`;
           exams.map((e) => (
             <li>
               <a href={paths.exam(c.id, e.id)} class="xt-cell">
-                <strong>Đề {e.id}</strong>
+                <span class="xt-cell-label">Đề thi số</span>
+                <strong>{e.id}</strong>
                 <ExamCellStatus client:visible examKey={`${c.id}-${e.id}`} />
               </a>
             </li>
