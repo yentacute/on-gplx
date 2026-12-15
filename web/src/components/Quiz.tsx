@@ -75,6 +75,7 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
   const [gridOpen, setGridOpen] = useState(false);
   const [remaining, setRemaining] = useState(exam?.durationSec ?? 0);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [confirmRestart, setConfirmRestart] = useState(false);
 
   const isExam = Boolean(exam);
   const reveal = !isExam || reviewing;
@@ -187,6 +188,17 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
     if (!questions) return;
     setIndex(Math.max(0, Math.min(questions.length - 1, next)));
     setGridOpen(false);
+  };
+
+  // Practice only: clear this set's answers and go back to question 1. In "Câu hay sai" the
+  // history is kept, otherwise the restart would empty the list being practiced.
+  const restart = () => {
+    if (!questions) return;
+    if (!onlyWrong) resetAnswers(questions.map((x) => x.id));
+    setPicked({});
+    setConfirmRestart(false);
+    go(0);
+    window.scrollTo({ top: 0 });
   };
 
   useEffect(() => {
@@ -350,6 +362,17 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
           </span>
           <Icon name="grid" size={15} className="text-blue-600" />
         </button>
+        {!isExam && (
+          <button
+            type="button"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-blue-600 shadow-sm ring-1 ring-line hover:bg-raised"
+            onClick={() => (stats.answered > 0 ? setConfirmRestart(true) : restart())}
+            aria-label="Làm lại từ đầu"
+            title="Làm lại từ đầu"
+          >
+            <Icon name="refresh" size={18} />
+          </button>
+        )}
         {isExam && !submitted && (
           <button type="button" className="btn btn-primary shrink-0 px-3.5 py-2 text-sm" onClick={() => setConfirmSubmit(true)}>
             Nộp bài
@@ -530,21 +553,37 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
               </button>
             )}
             {!isExam && stats.answered > 0 && (
-              <button
-                type="button"
-                className="btn btn-ghost mt-4 w-full"
-                onClick={() => {
-                  resetAnswers(questions.map((x) => x.id));
-                  setPicked({});
-                  go(0);
-                }}
-              >
+              <button type="button" className="btn btn-ghost mt-4 w-full" onClick={() => setConfirmRestart(true)}>
                 <Icon name="refresh" size={16} /> Làm lại từ đầu
               </button>
             )}
           </div>
         </aside>
       </div>
+
+      {confirmRestart && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => e.target === e.currentTarget && setConfirmRestart(false)}
+        >
+          <div className="card w-full max-w-sm p-6 text-center">
+            <h2 className="text-lg font-bold">Làm lại từ đầu?</h2>
+            <p className="mt-2 text-sm text-muted">
+              Xóa {stats.answered} câu đã trả lời trong phần này và quay về câu 1.
+            </p>
+            <div className="mt-5 flex gap-2">
+              <button type="button" className="btn btn-ghost flex-1" onClick={() => setConfirmRestart(false)}>
+                Hủy
+              </button>
+              <button type="button" className="btn btn-primary flex-1" onClick={restart}>
+                Làm lại
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {confirmSubmit && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">

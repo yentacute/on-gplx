@@ -1,3 +1,4 @@
+import { Modal } from '@ant-design/react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -72,7 +73,7 @@ const QuizScreen = () => {
   const router = useRouter();
   const { mode = 'practice', examId, ids, category, resume } = useLocalSearchParams<Params>();
   const { data: allQuestions, isLoading } = useQuestions();
-  const { licenseClass, wrongIds, addWrong, removeWrong, markAnswered, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
+  const { licenseClass, wrongIds, addWrong, removeWrong, markAnswered, unmarkAnswered, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
     useSettings();
   const hydrated = useSettingsHydrated();
 
@@ -310,6 +311,24 @@ const QuizScreen = () => {
     }
   };
 
+  // Practice only: clear this set's answers and start again from question 1.
+  // "Câu làm sai" history stays, so the wrong-answer list isn't wiped by a restart.
+  const restart = () => {
+    unmarkAnswered(questions.map((q) => q.id));
+    setPicked({});
+    setPending({});
+    setHintOpen({});
+    setIndex(0);
+    translateX.value = 0;
+  };
+  const askRestart = () => {
+    if (answeredCount === 0) return restart();
+    Modal.alert('Làm lại từ đầu?', `Xóa ${answeredCount} câu đã trả lời trong phần này và quay về câu 1.`, [
+      { text: 'Hủy', style: 'cancel' },
+      { text: 'Làm lại', onPress: restart },
+    ]);
+  };
+
   return (
     <GestureDetector gesture={pan}>
       <View style={{ flex: 1 }}>
@@ -339,7 +358,30 @@ const QuizScreen = () => {
                 ),
               }}
             />
-          ) : null}
+          ) : (
+            <Stack.Screen
+              options={{
+                headerRight: () => (
+                  <Pressable
+                    onPress={askRestart}
+                    accessibilityRole="button"
+                    accessibilityLabel="Làm lại từ đầu"
+                    hitSlop={8}
+                    style={({ pressed }) => ({
+                      opacity: pressed ? 0.6 : 1,
+                      marginRight: 12,
+                      width: 40,
+                      height: 40,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    })}
+                  >
+                    <Ionicons name="refresh" size={22} color="#2563eb" />
+                  </Pressable>
+                ),
+              }}
+            />
+          )}
           <QuestionCard
             question={question}
             selected={picked[question.id] ?? pendingChoice}
