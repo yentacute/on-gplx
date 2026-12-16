@@ -17,7 +17,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundImage": "./assets/adaptive-icon-background.png",
-        "backgroundColor": "#0ea5e9"
+        "backgroundColor": "#1d4ed8"
       },
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
