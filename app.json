@@ -16,7 +16,8 @@
       "package": "com.sammy2309.gplx",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0452c4"
+        "backgroundImage": "./assets/adaptive-icon-background.png",
+        "backgroundColor": "#0ea5e9"
       },
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
