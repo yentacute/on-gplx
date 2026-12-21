@@ -335,7 +335,6 @@ const QuizScreen = () => {
         <QuizProgress
           current={index + 1}
           total={questions.length}
-          answered={answeredCount}
           timeLeft={isExam ? timeLeft : undefined}
         />
         <Animated.View style={[{ flex: 1 }, slideStyle]} className="bg-slate-50">
@@ -387,6 +386,7 @@ const QuizScreen = () => {
             selected={picked[question.id] ?? pendingChoice}
             showAnswer={showAnswer}
             onConfirm={pendingChoice !== undefined ? confirmChoice : undefined}
+            onNext={isLast ? undefined : () => goTo(1)}
             onSelect={(choice) => {
               if (swipingRef.current) return;
               // Revealing modes wait for "Xác nhận"; a hidden-answer exam can keep changing its pick.

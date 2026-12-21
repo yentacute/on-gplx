@@ -48,13 +48,13 @@ type StartExamDialogProps = {
 /** One label/value line of the exam facts table. */
 const InfoRow = ({ label, value, danger = false, last = false }: { label: string; value: string; danger?: boolean; last?: boolean }) => (
   <View className={'flex-row items-center justify-between gap-3 py-3 ' + (last ? '' : 'border-b border-slate-200')}>
-    <Text className={'flex-1 text-base ' + (danger ? 'text-red-700' : 'text-slate-800')}>{label}</Text>
-    <Text className={'text-base font-semibold ' + (danger ? 'text-red-700' : 'text-primary')}>{value}</Text>
+    <Text className={'flex-1 text-[15px] ' + (danger ? 'text-red-700' : 'text-slate-800')}>{label}</Text>
+    <Text className={'text-[15px] font-semibold ' + (danger ? 'text-red-700' : 'text-primary')}>{value}</Text>
   </View>
 );
 
 const DialogSectionTitle = ({ children }: { children: string }) => (
-  <Text className="text-sm font-medium uppercase tracking-wide text-slate-500">{children}</Text>
+  <Text className="text-[13px] font-medium uppercase tracking-wide text-slate-500">{children}</Text>
 );
 
 const RevealChoice = ({
@@ -76,8 +76,8 @@ const RevealChoice = ({
     }
   >
     <View className="flex-1 gap-0.5">
-      <Text className="text-base font-medium text-slate-900">{option.title}</Text>
-      <Text className="text-sm text-slate-500">{option.hint}</Text>
+      <Text className="text-[15px] font-medium text-slate-900">{option.title}</Text>
+      <Text className="text-[13px] text-slate-500">{option.hint}</Text>
     </View>
     <Ionicons
       name={selected ? 'checkmark-circle' : 'ellipse-outline'}
@@ -111,7 +111,7 @@ const StartExamDialog = ({
       {/* Swallow taps inside the card so only the backdrop closes the dialog. */}
       <Pressable onPress={() => {}} className="w-full max-w-[400px] gap-4 rounded-3xl bg-slate-50 p-5">
         <View className="flex-row items-center justify-between gap-3">
-          <Text className="flex-1 text-xl font-semibold text-slate-900">
+          <Text className="flex-1 text-[18px] font-semibold leading-[24px] text-slate-900">
             {examId === undefined ? `Đề ngẫu nhiên hạng ${licenseClass}` : `Đề thi số ${examId} hạng ${licenseClass}`}
           </Text>
           <Pressable onPress={onCancel} hitSlop={10} accessibilityLabel="Đóng">

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { QUESTION_IMAGES } from '@/data/questionImages';
-import { INTER } from '@/theme/inter';
+import { FONT } from '@/theme/font';
 import type { Question } from '@/types';
 
 type Props = {
@@ -12,42 +12,65 @@ type Props = {
   onSelect: (index: number) => void;
   /** Shown inside the picked option while it waits to be graded. */
   onConfirm?: () => void;
+  /** "Câu tiếp" in the correct-answer banner; left out on the last question. */
+  onNext?: () => void;
 };
+
+// Tailwind green-800, for icons; classes use green-800 directly.
+const CORRECT_GREEN = '#166534';
 
 const IMAGE_GAP = 8;
-/** Android body size (16px): two steps under the 18px question so the question stays the focus. */
 const ANSWER_FONT_SIZE = 16;
+const EXPLANATION_FONT_SIZE = 16;
 
-const optionClass = (index: number, { selected, showAnswer, question }: Props) => {
-  if (showAnswer && index === question.answer) return 'border border-success bg-green-50 px-3.5 py-3.5';
-  if (showAnswer && index === selected) return 'border border-danger bg-red-50 px-3.5 py-3.5';
-  // 2px ring with 1px less padding, so the text doesn't shift when picked.
-  if (index === selected) return 'border-2 border-blue-800 bg-white px-[13px] py-[13px]';
-  return 'border border-slate-200 bg-white px-3.5 py-3.5';
+type OptionState = 'idle' | 'picked' | 'correct' | 'wrong';
+
+const optionState = (index: number, { selected, showAnswer, question }: Props): OptionState => {
+  if (showAnswer && index === question.answer) return 'correct';
+  if (showAnswer && index === selected) return 'wrong';
+  return index === selected ? 'picked' : 'idle';
 };
 
-// Picking is shown by color only, so lines don't re-wrap on tap; only the revealed correct answer turns medium weight.
-const optionTextClass = (index: number, { selected, showAnswer, question }: Props) => {
-  if (showAnswer && index === question.answer) return 'text-green-800';
-  if (showAnswer && index === selected) return 'text-red-800';
-  return 'text-slate-900';
+type OptionStyle = {
+  box: string;
+  badge: string;
+  badgeText: string;
+  text: string;
+  icon?: { name: 'checkmark-circle' | 'close-circle'; color: string };
 };
 
-const isRevealedCorrect = (index: number, { showAnswer, question }: Props) => showAnswer && index === question.answer;
-
-/** Number circle: outlined by default, filled with the state color once chosen or revealed. */
-const badgeClass = (index: number, { selected, showAnswer, question }: Props) => {
-  if (showAnswer && index === question.answer) return 'border-success bg-success';
-  if (showAnswer && index === selected) return 'border-danger bg-danger';
-  if (index === selected) return 'border-blue-800 bg-blue-800';
-  return 'border-slate-900 bg-white';
+// Answers are rows split by divider lines; only a picked or graded answer gets a box.
+const OPTION_STYLES: Record<OptionState, OptionStyle> = {
+  idle: {
+    box: 'border border-transparent px-2 py-2',
+    badge: 'border-[1.5px] border-[#26282b]',
+    badgeText: 'text-[#26282b]',
+    text: 'text-[#44484f]',
+  },
+  picked: {
+    box: 'border border-navy px-2 py-2',
+    badge: 'border-[1.5px] border-navy bg-navy',
+    badgeText: 'text-white',
+    text: 'text-[#44484f]',
+  },
+  correct: {
+    box: 'border border-green-800 bg-green-50 px-2 py-2',
+    badge: 'border-[1.5px] border-transparent bg-green-100',
+    badgeText: 'text-green-800',
+    text: 'text-green-800',
+    icon: { name: 'checkmark-circle', color: CORRECT_GREEN },
+  },
+  wrong: {
+    box: 'border border-danger bg-red-50 px-2 py-2',
+    badge: 'border-[1.5px] border-transparent bg-red-100',
+    badgeText: 'text-red-800',
+    text: 'text-red-800',
+    icon: { name: 'close-circle', color: '#dc2626' },
+  },
 };
-
-const isBadgeFilled = (index: number, { selected, showAnswer, question }: Props) =>
-  index === selected || (showAnswer && index === question.answer);
 
 export const QuestionCard = (props: Props) => {
-  const { question, showAnswer, onSelect, onConfirm } = props;
+  const { question, showAnswer, onSelect, onConfirm, onNext } = props;
   const { height: screenHeight } = useWindowDimensions();
   const [rowWidth, setRowWidth] = useState(0);
   const images = question.images ?? [];
@@ -62,8 +85,8 @@ export const QuestionCard = (props: Props) => {
           <Text className="text-sm font-semibold text-danger">Câu điểm liệt</Text>
         </View>
       ) : null}
-      <Text style={{ fontFamily: INTER.medium }} className="text-[18px] font-medium leading-[26px] text-slate-900">
-        {question.text}
+      <Text style={{ fontFamily: FONT.medium }} className="text-[17px] font-medium leading-[26px] text-[#000]">
+        Câu {question.id}: {question.text}
       </Text>
       {images.length > 0 ? (
         <View
@@ -90,57 +113,91 @@ export const QuestionCard = (props: Props) => {
             : null}
         </View>
       ) : null}
-      <View className="gap-3.5">
-      {question.options.map((option, i) => (
-        <Pressable
-          key={i}
-          disabled={showAnswer}
-          onPress={() => onSelect(i)}
-          className={`gap-3 rounded-xl ${optionClass(i, props)}`}
-        >
-          <View className="flex-row items-center gap-3">
-            <View className={`h-8 w-8 items-center justify-center rounded-full border ${badgeClass(i, props)}`}>
-              <Text
-                style={{ fontFamily: INTER.semibold, fontSize: 15, lineHeight: 18, textAlign: 'center' }}
-                className={`font-semibold ${isBadgeFilled(i, props) ? 'text-white' : 'text-slate-900'}`}
-              >
-                {i + 1}
-              </Text>
-            </View>
-            <Text
-              style={{
-                fontFamily: isRevealedCorrect(i, props) ? INTER.medium : INTER.regular,
-                fontSize: ANSWER_FONT_SIZE,
-                lineHeight: 26,
-                letterSpacing: 0.2,
-              }}
-              className={`flex-1 ${isRevealedCorrect(i, props) ? 'font-medium' : 'font-normal'} ${optionTextClass(i, props)}`}
-            >
-              {option}
-            </Text>
-          </View>
-          {onConfirm && i === props.selected ? (
+      {/* mt-1 on top of the card's gap-3 gives 16px between the question and its options. */}
+      <View className="mt-1 gap-3.5">
+      {showAnswer && props.selected === question.answer ? (
+        <View className="flex-row items-center gap-2.5 rounded-xl bg-green-100 px-3 py-2.5">
+          <Ionicons name="checkmark-circle" size={22} color={CORRECT_GREEN} />
+          {/* No font-medium class: the family already carries the weight, and an extra fontWeight
+              makes Android render wider than it measured, clipping the last word. */}
+          <Text style={{ fontFamily: FONT.medium }} className="flex-1 text-[15px] text-green-800">
+            Chính xác!
+          </Text>
+          {onNext ? (
             <Pressable
-              onPress={onConfirm}
+              onPress={onNext}
+              hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel="Xác nhận đáp án"
-              className="flex-row items-center gap-1.5 self-end rounded-lg bg-blue-800 px-4 py-2 active:opacity-80"
+              accessibilityLabel="Câu tiếp"
+              className="shrink-0 flex-row items-center gap-1 active:opacity-60"
             >
-              <Ionicons name="checkmark" size={18} color="#fff" />
-              <Text style={{ fontFamily: INTER.semibold }} className="text-sm font-semibold text-white">
-                Xác nhận
+              <Text numberOfLines={1} style={{ fontFamily: FONT.medium }} className="text-[15px] text-green-800">
+                Câu tiếp
               </Text>
+              <Ionicons name="arrow-forward" size={20} color={CORRECT_GREEN} />
             </Pressable>
           ) : null}
-        </Pressable>
-      ))}
+        </View>
+      ) : null}
+      {/* -mx-3.5 runs the divider lines to the card's edges. */}
+      <View className="-mx-3.5 border-b border-[#c9ccd4]">
+        {question.options.map((option, i) => {
+          const state = optionState(i, props);
+          const style = OPTION_STYLES[state];
+          return (
+            <Pressable
+              key={i}
+              disabled={showAnswer}
+              onPress={() => onSelect(i)}
+              className="border-t border-[#c9ccd4] px-2 py-2"
+            >
+              <View className={`gap-3 rounded-xl ${style.box}`}>
+                <View className="flex-row items-center gap-3">
+                  <View className={`h-[30px] w-[30px] items-center justify-center rounded-full ${style.badge}`}>
+                    <Text
+                      style={{ fontFamily: FONT.semibold, fontSize: 15, lineHeight: 18, textAlign: 'center' }}
+                      className={style.badgeText}
+                    >
+                      {i + 1}
+                    </Text>
+                  </View>
+                  <Text
+                    style={{
+                      fontFamily: state === 'correct' ? FONT.medium : FONT.regular,
+                      fontSize: ANSWER_FONT_SIZE,
+                      lineHeight: 25,
+                    }}
+                    className={`flex-1 ${style.text}`}
+                  >
+                    {option}
+                  </Text>
+                  {style.icon ? <Ionicons name={style.icon.name} size={28} color={style.icon.color} /> : null}
+                </View>
+                {onConfirm && i === props.selected ? (
+                  <Pressable
+                    onPress={onConfirm}
+                    accessibilityRole="button"
+                    accessibilityLabel="Xác nhận đáp án"
+                    className="flex-row items-center gap-1.5 self-end rounded-lg bg-navy px-4 py-2 active:opacity-80"
+                  >
+                    <Ionicons name="checkmark" size={18} color="#fff" />
+                    <Text style={{ fontFamily: FONT.semibold }} className="text-sm text-white">
+                      Xác nhận
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
       </View>
       {showAnswer && question.explanation ? (
         <Text
-          style={{ fontFamily: INTER.regular, fontSize: ANSWER_FONT_SIZE, lineHeight: 23 }}
+          style={{ fontFamily: FONT.regular, fontSize: EXPLANATION_FONT_SIZE, lineHeight: 24 }}
           className="font-normal text-slate-600"
         >
-          <Text style={{ fontFamily: INTER.semibold }} className="font-semibold text-slate-800">
+          <Text style={{ fontFamily: FONT.semibold }} className="font-semibold text-slate-800">
             Giải thích:{' '}
           </Text>
           {question.explanation}

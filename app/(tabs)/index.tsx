@@ -49,7 +49,7 @@ const CARD_SHADOW = {
 const FAQ_JSON_LD = JSON.stringify(faqStructuredData(HOME_FAQ));
 
 const SectionTitle = ({ children }: { children: ReactNode }) => (
-  <Text role="heading" aria-level={2} className="mt-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{children}</Text>
+  <Text role="heading" aria-level={2} className="mt-2 text-[13px] font-medium uppercase tracking-wide text-slate-500">{children}</Text>
 );
 
 type LicenseRowProps = { item: LicenseClass; active: boolean; onPress: () => void };
@@ -125,7 +125,7 @@ const HomeGuide = () => (
     <View className="gap-2">
       {HOME_FAQ.map(({ question, answer }) => (
         <View key={question} className="gap-1 rounded-2xl border border-slate-200 bg-white p-4">
-          <Text role="heading" aria-level={3} className="text-base font-semibold text-slate-900">
+          <Text role="heading" aria-level={3} className="text-[15px] font-semibold leading-[22px] text-slate-900">
             {question}
           </Text>
           <Text className="text-sm leading-6 text-slate-600">{answer}</Text>
@@ -135,10 +135,11 @@ const HomeGuide = () => (
   </View>
 );
 
+/** Groups with no questions in the bundled data (e.g. Mô tô today) get no tab. */
 const PICKER_TABS: { group: LicenseGroup; label: string }[] = [
-  { group: 'car', label: 'Ô tô' },
-  { group: 'moto', label: 'Mô tô' },
-];
+  { group: 'car' as const, label: 'Ô tô' },
+  { group: 'moto' as const, label: 'Mô tô' },
+].filter((t) => LICENSE_CLASSES.some((c) => c.group === t.group && classHasQuestions(c.id)));
 
 const ClassPicker = ({ visible, onClose }: { visible: boolean; onClose: () => void }) => {
   const { licenseClass, setLicenseClass } = useSettings();
@@ -163,22 +164,24 @@ const ClassPicker = ({ visible, onClose }: { visible: boolean; onClose: () => vo
             <Ionicons name="close" size={24} color="#64748b" />
           </Pressable>
         </View>
-        <View className="mx-3 mb-2 mt-2 flex-row rounded-xl bg-slate-200/70 p-1" accessibilityRole="tablist">
-          {PICKER_TABS.map((t) => {
-            const active = t.group === tab;
-            return (
-              <Pressable
-                key={t.group}
-                onPress={() => setTab(t.group)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                className={'flex-1 items-center rounded-lg py-2 ' + (active ? 'bg-white shadow-sm shadow-slate-900/10' : '')}
-              >
-                <Text className={'text-sm font-semibold ' + (active ? 'text-primary' : 'text-slate-500')}>{t.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        {PICKER_TABS.length > 1 ? (
+          <View className="mx-3 mb-2 mt-2 flex-row rounded-xl bg-slate-200/70 p-1" accessibilityRole="tablist">
+            {PICKER_TABS.map((t) => {
+              const active = t.group === tab;
+              return (
+                <Pressable
+                  key={t.group}
+                  onPress={() => setTab(t.group)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  className={'flex-1 items-center rounded-lg py-2 ' + (active ? 'bg-white shadow-sm shadow-slate-900/10' : '')}
+                >
+                  <Text className={'text-sm font-semibold ' + (active ? 'text-primary' : 'text-slate-500')}>{t.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
         <ScrollView contentContainerClassName="gap-2 px-3 pb-3">
           {classes.map((c) => (
             <LicenseRow key={c.id} item={c} active={c.id === licenseClass} onPress={() => choose(c.id)} />
@@ -232,8 +235,8 @@ const Hero = () => {
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
         />
         <View className="gap-1 p-[18px]">
-          <Text className="text-sm text-blue-100">Chào bạn,</Text>
-          <Text className="text-xl font-semibold leading-7 text-white">{'Cùng ôn thi\nGiấy phép lái xe'}</Text>
+          <Text className="text-[13px] text-blue-100">Chào bạn,</Text>
+          <Text className="text-[18px] font-semibold leading-[24px] text-white">{'Cùng ôn thi\nGiấy phép lái xe'}</Text>
         </View>
       </View>
       {/* Tapping the card resumes practice at the first question not yet answered. */}
@@ -245,9 +248,9 @@ const Hero = () => {
           style={CARD_SHADOW}
         >
           <View className="flex-row items-center justify-between">
-            <Text className="text-base font-semibold text-slate-900">Tiến độ học tập</Text>
+            <Text className="text-[15px] font-semibold text-slate-900">Tiến độ học tập</Text>
             <View className="flex-row items-center gap-1">
-              <Text className="text-base font-semibold text-primary">{Math.round(ratio * 100)}%</Text>
+              <Text className="text-[15px] font-semibold text-primary">{Math.round(ratio * 100)}%</Text>
               <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
             </View>
           </View>
@@ -314,7 +317,7 @@ const ShortcutTile = ({ item }: { item: Shortcut }) => (
 
         <View className="flex-1">
           <Text
-            className="text-base font-bold"
+            className="text-[15px] font-semibold leading-[20px]"
             style={{ color: item.titleColor ?? '#172554' }}
             numberOfLines={1}
           >
@@ -351,7 +354,7 @@ const ClassCard = ({ onPress }: { onPress: () => void }) => {
         </View>
         <View className="flex-1">
           <Text className="text-xs text-slate-500">Hạng bằng lái đang ôn</Text>
-          <Text className="text-base font-semibold text-primary" numberOfLines={1}>
+          <Text className="text-[15px] font-semibold text-primary" numberOfLines={1}>
             Hạng {licenseClass}
             {current ? <Text className="text-sm font-normal text-slate-500"> · {current.title}</Text> : null}
           </Text>
@@ -373,7 +376,7 @@ const QuickMenuItem = ({ item }: { item: QuickItem }) => (
           <View className="h-12 w-12 items-center justify-center rounded-xl" style={{ backgroundColor: `${item.color}1a` }}>
             <Ionicons name={item.icon} size={24} color={item.color} />
           </View>
-          <Text className="text-center text-sm font-semibold text-slate-800" numberOfLines={1}>
+          <Text className="text-center text-[13px] font-medium text-slate-800" numberOfLines={1}>
             {item.label}
           </Text>
         </View>
@@ -390,7 +393,7 @@ const PracticeCard = ({ href, title, subtitle, icon }: { href: Href; title: stri
           <Ionicons name={icon} size={26} color="#0284c7" />
         </View>
         <View className="flex-1 gap-0.5">
-          <Text className="text-base font-semibold text-slate-900">{title}</Text>
+          <Text className="text-[15px] font-semibold text-slate-900">{title}</Text>
           <Text className="text-sm text-slate-500">{subtitle}</Text>
         </View>
         <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
@@ -462,12 +465,12 @@ const HomeScreen = () => {
         <View className="gap-3 px-4 pt-1.5">
           <ClassCard onPress={() => setPickerOpen(true)} />
 
-          <View className="flex-row items-center justify-between">
+          <View className="flex-row items-baseline justify-between">
             <SectionTitle>Kiến thức cần nhớ</SectionTitle>
             <Link href="/tips" asChild>
               <Pressable hitSlop={8} className="mt-2 flex-row items-center gap-0.5 active:opacity-70">
-                <Text className="text-sm font-medium text-primary">Xem tất cả</Text>
-                <Ionicons name="chevron-forward" size={14} color="#2563eb" />
+                <Text className="text-[13px] font-medium text-primary">Xem tất cả</Text>
+                <Ionicons name="chevron-forward" size={13} color="#2563eb" />
               </Pressable>
             </Link>
           </View>

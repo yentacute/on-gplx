@@ -14,7 +14,7 @@ const TopicsScreen = () => {
 
   return (
     <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="gap-3 p-3">
-      <Text className="text-sm font-semibold uppercase tracking-wide text-slate-500">Chọn danh mục</Text>
+      <Text className="text-[13px] font-medium uppercase tracking-wide text-slate-500">Chọn danh mục</Text>
       {TOPIC_META.map((topic) => {
         const count = questions?.filter((q) => q.category === topic.id).length;
         return (
@@ -30,7 +30,7 @@ const TopicsScreen = () => {
         );
       })}
       <WebOnly>
-        <Text className="mt-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Xem đáp án theo chương</Text>
+        <Text className="mt-2 text-[13px] font-medium uppercase tracking-wide text-slate-500">Xem đáp án theo chương</Text>
         <NavList
           items={[
             ...TOPIC_META.map((t) => ({ title: t.title, subtitle: `${t.chapter} · Xem đáp án`, path: paths.chapter(t.id) })),

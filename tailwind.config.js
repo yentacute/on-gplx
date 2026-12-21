@@ -24,6 +24,8 @@ module.exports = {
         primary: { DEFAULT: '#2563eb', dark: '#1d4ed8', light: '#dbeafe' },
         danger: '#dc2626',
         success: '#16a34a',
+        // Xanh than nhạt cho đáp án đang chọn và nút Xác nhận.
+        navy: '#34588c',
       },
     },
   },

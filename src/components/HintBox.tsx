@@ -24,8 +24,8 @@ export const HintBox = ({ question, answered, allowMemo = true, open, onToggle }
       <View className="flex-row gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3">
         <Ionicons name="bulb" size={22} color={AMBER} />
         <View className="flex-1 gap-1">
-          <Text className="text-sm font-semibold text-amber-800">Mẹo ghi nhớ</Text>
-          <Text className="text-sm text-amber-900">{memo}</Text>
+          <Text className="text-[16px] font-semibold leading-[24px] text-amber-800">Mẹo ghi nhớ</Text>
+          <Text className="text-[16px] leading-[25px] text-amber-900">{memo}</Text>
         </View>
       </View>
     );
@@ -43,7 +43,7 @@ export const HintBox = ({ question, answered, allowMemo = true, open, onToggle }
       </Pressable>
       {open ? (
         <View className="rounded-2xl border border-amber-200 bg-amber-50 p-3">
-          <Text className="text-sm text-amber-900">{memo}</Text>
+          <Text className="text-[16px] leading-[25px] text-amber-900">{memo}</Text>
         </View>
       ) : null}
     </View>

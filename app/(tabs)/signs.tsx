@@ -34,7 +34,7 @@ const FilterChip = ({ label, active, onPress }: { label: string; active: boolean
         (active ? 'border-primary bg-primary' : 'border-slate-200 bg-white')
       }
     >
-      <Text className={'text-sm font-semibold ' + (active ? 'text-white' : 'text-slate-700')}>{label}</Text>
+      <Text className={'text-[13px] font-medium ' + (active ? 'text-white' : 'text-slate-700')}>{label}</Text>
     </View>
   </Pressable>
 );
@@ -66,9 +66,9 @@ const SignRow = ({ sign, first, onPress }: SignRowProps) => {
         {sign.group === 'vachke' ? null : (
           <Text className="text-xs font-semibold text-primary">{sign.id}</Text>
         )}
-        <Text className="text-base font-semibold leading-6 text-slate-900">{name}</Text>
+        <Text className="text-[15px] font-semibold leading-[20px] text-slate-900">{name}</Text>
         {sign.meaning ? (
-          <Text className="text-sm leading-5 text-slate-500" numberOfLines={2}>
+          <Text className="text-[13px] leading-[18px] text-slate-500" numberOfLines={2}>
             {sign.meaning}
           </Text>
         ) : null}
@@ -131,7 +131,7 @@ const SignsScreen = () => {
 
         {visibleGroups.map(({ group, signs }) => (
           <View key={group} className="gap-2 px-3">
-            <Text role="heading" aria-level={2} className="mt-1 text-sm font-semibold uppercase tracking-wide text-slate-500">
+            <Text role="heading" aria-level={2} className="mt-1 text-[13px] font-medium uppercase tracking-wide text-slate-500">
               {GROUP_LABEL[group]} ({signs.length})
             </Text>
             <View className="overflow-hidden rounded-2xl border border-slate-200 bg-white">

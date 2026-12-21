@@ -18,12 +18,12 @@ export const MenuCard = ({ title, description, icon, color, badge, onPress }: Pr
         <Ionicons name={icon} size={22} color={color} />
       </View>
       <View className="flex-1 gap-0.5">
-        <Text className="text-base font-semibold text-slate-900">{title}</Text>
-        {description ? <Text className="text-sm text-slate-500">{description}</Text> : null}
+        <Text className="text-[15px] font-semibold leading-[20px] text-slate-900">{title}</Text>
+        {description ? <Text className="text-[13px] text-slate-500">{description}</Text> : null}
       </View>
       {badge ? (
         <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: `${color}1a` }}>
-          <Text className="text-xs font-bold" style={{ color }}>
+          <Text className="text-xs font-semibold" style={{ color }}>
             {badge}
           </Text>
         </View>
