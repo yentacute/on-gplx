@@ -16,7 +16,7 @@ const POINT_ICONS: Partial<Record<NonNullable<TipPoint['kind']>, { name: IconNam
 
 const SectionTab = ({ section, active, onPress }: { section: TipSection; active: boolean; onPress: () => void }) => (
   <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: active }} hitSlop={6} className="active:opacity-70">
-    <Text className={'text-[15px] ' + (active ? 'font-semibold text-primary' : 'text-slate-500')}>{section.short}</Text>
+    <Text className={'text-[14px] ' + (active ? 'font-semibold text-primary' : 'text-slate-500')}>{section.short}</Text>
   </Pressable>
 );
 
@@ -44,7 +44,7 @@ const StatBar = ({ stat, color }: { stat: TipStat; color: string }) => (
   <View className="gap-1">
     <View className="flex-row items-baseline justify-between gap-2">
       <Text className="flex-1 text-xs text-slate-600">{stat.label}</Text>
-      <Text className="text-sm font-bold" style={{ color }}>
+      <Text className="text-[14px] font-semibold" style={{ color }}>
         {stat.value}%
       </Text>
     </View>
@@ -91,8 +91,8 @@ const StepRow = ({ point, step, color, last }: { point: TipPoint; step: number; 
         {last ? null : <View className="my-1 w-px flex-1 bg-slate-200" />}
       </View>
       <View className={'flex-1 gap-0.5 ' + (last ? '' : 'pb-3')}>
-        {title ? <Text className="text-sm font-semibold text-slate-900">{title}</Text> : null}
-        <Text className={'text-sm leading-5 ' + (title ? 'text-slate-500' : 'text-slate-700')}>{detail}</Text>
+        {title ? <Text className="text-[14px] font-semibold text-slate-900">{title}</Text> : null}
+        <Text className={'text-[14px] leading-5 ' + (title ? 'text-slate-500' : 'text-slate-700')}>{detail}</Text>
       </View>
     </View>
   );
@@ -119,11 +119,11 @@ const LessonCard = ({ tip, index, open, next, onToggle, onPractice }: LessonCard
             <Ionicons name={style?.icon ?? 'list-outline'} size={26} color={color} />
           </View>
           <View className="flex-1 gap-0.5">
-            <Text className="text-sm text-slate-500">
+            <Text className="text-[14px] text-slate-500">
               Bài {twoDigits(index + 1)} · {readMinutes(tip)} phút
             </Text>
-            <Text className="text-base font-semibold text-slate-900">{tip.title}</Text>
-            <Text className="text-sm text-slate-500" numberOfLines={open ? undefined : 1}>
+            <Text className="text-[16px] font-semibold leading-[22px] text-slate-900">{tip.title}</Text>
+            <Text className="text-[14px] text-slate-500" numberOfLines={open ? undefined : 1}>
               {tip.takeaway}
             </Text>
           </View>
@@ -153,7 +153,7 @@ const LessonCard = ({ tip, index, open, next, onToggle, onPractice }: LessonCard
                   Câu {tip.questions.join(', ')}
                 </Text>
                 <View className="flex-row items-center gap-1">
-                  <Text className="text-sm font-semibold text-primary">Luyện {tip.questions.length} câu</Text>
+                  <Text className="text-[14px] font-semibold text-primary">Luyện {tip.questions.length} câu</Text>
                   <Ionicons name="chevron-forward" size={16} color="#2563eb" />
                 </View>
               </View>
@@ -163,7 +163,7 @@ const LessonCard = ({ tip, index, open, next, onToggle, onPractice }: LessonCard
       ) : next ? (
         <Pressable onPress={onToggle} className="active:opacity-70">
           <View className="mx-3.5 flex-row items-center justify-between border-t border-slate-100 py-3.5">
-            <Text className="text-sm font-semibold text-primary">Tiếp tục học</Text>
+            <Text className="text-[14px] font-semibold text-primary">Tiếp tục học</Text>
             <Ionicons name="arrow-forward" size={16} color="#2563eb" />
           </View>
         </Pressable>
@@ -204,8 +204,8 @@ const TipsScreen = () => {
         <View className="flex-row items-center gap-3">
           <View className="flex-1 gap-1.5">
             <Text className="text-xs font-medium uppercase tracking-wide text-blue-100">Học thông minh hơn</Text>
-            <Text className="text-2xl font-bold text-white">Mẹo nhỏ, nhớ lâu.</Text>
-            <Text className="text-sm leading-5 text-blue-100">Hệ thống kiến thức trọng tâm cho kỳ thi GPLX.</Text>
+            <Text className="text-[22px] font-semibold leading-[28px] text-white">Mẹo nhỏ, nhớ lâu.</Text>
+            <Text className="text-[14px] leading-5 text-blue-100">Hệ thống kiến thức trọng tâm cho kỳ thi GPLX.</Text>
           </View>
           <View className="h-20 w-20 items-center justify-center rounded-full bg-white/15">
             <Ionicons name="school" size={42} color="#ffffff" />
@@ -214,7 +214,7 @@ const TipsScreen = () => {
         <View className="gap-2">
           <View className="flex-row items-center justify-between">
             <Text className="text-xs text-blue-100">Tiến độ của bạn</Text>
-            <Text className="text-xs font-bold text-white">
+            <Text className="text-xs font-semibold text-white">
               {doneCount}/{section.tips.length} bài
             </Text>
           </View>
@@ -233,7 +233,7 @@ const TipsScreen = () => {
         ))}
       </ScrollView>
 
-      <Text className="text-lg font-semibold text-slate-900">Bài học của bạn</Text>
+      <Text className="text-[17px] font-semibold text-slate-900">Bài học của bạn</Text>
       <View className="gap-3">
         {section.tips.map((tip, index) => (
           <LessonCard
