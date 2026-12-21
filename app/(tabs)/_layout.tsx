@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useResetProgress } from '@/hooks/useResetProgress';
+import { appFont } from '@/theme/font';
 import { WEB_COLUMN } from '@/theme/layout';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -97,7 +98,7 @@ const TabsLayout = () => {
           shadowOffset: { width: 0, height: -2 },
           elevation: 12,
         },
-        tabBarLabelStyle: { fontSize: 12, lineHeight: 16, flexShrink: 0, fontWeight: '600', marginTop: 2 },
+        tabBarLabelStyle: { fontSize: 12, lineHeight: 16, flexShrink: 0, ...appFont('600'), marginTop: 2 },
       }}
     >
       {TABS.map(({ name, title, heading, headingIsPageTitle, icon, activeIcon }) => (

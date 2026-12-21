@@ -3,11 +3,11 @@ import '../global.css';
 import { Provider as AntdProvider } from '@ant-design/react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-} from '@expo-google-fonts/inter';
+  NotoSans_400Regular,
+  NotoSans_500Medium,
+  NotoSans_600SemiBold,
+  NotoSans_700Bold,
+} from '@expo-google-fonts/noto-sans';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
@@ -23,21 +23,21 @@ import { StartupScreen } from '@/components/StartupScreen';
 import { useTrackPageViews } from '@/hooks/useTrackPageViews';
 import { RouteSeo } from '@/seo/RouteSeo';
 import { contentHeaderTitle } from '@/seo/slugs';
-import { INTER } from '@/theme/inter';
+import { FONT, appFont } from '@/theme/font';
 import { WEB_COLUMN } from '@/theme/layout';
 
 SplashScreen.preventAutoHideAsync();
 
-// Web gets Inter as small woff2 files from @font-face (theme/setup.web.ts), so only the icon font is
-// registered there; that keeps the 340 KB TTFs out of every page's preload list.
+// Web gets Noto Sans as small woff2 files from @font-face (theme/setup.web.ts), so only the icon
+// font is registered there; that keeps the full TTFs out of every page's preload list.
 const FONTS = {
   ...(Platform.OS === 'web'
     ? {}
     : {
-        [INTER.regular]: Inter_400Regular,
-        [INTER.medium]: Inter_500Medium,
-        [INTER.semibold]: Inter_600SemiBold,
-        [INTER.bold]: Inter_700Bold,
+        [FONT.regular]: NotoSans_400Regular,
+        [FONT.medium]: NotoSans_500Medium,
+        [FONT.semibold]: NotoSans_600SemiBold,
+        [FONT.bold]: NotoSans_700Bold,
       }),
   // Registered here so static web pages render icon glyphs, matching the client.
   ...Ionicons.font,
@@ -46,12 +46,16 @@ const FONTS = {
 const backButton = () => <HeaderBackButton />;
 
 /** Page background behind every screen, so wide web layouts show the same slate-50 at the sides. */
-const THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: '#f8fafc' } };
+const THEME = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: '#f8fafc' },
+  fonts: { regular: appFont('400'), medium: appFont('500'), bold: appFont('600'), heavy: appFont('700') },
+};
 
 /** Shared look for stack headers, matching the tab headers: centered 17px semibold title. */
 const STACK_SCREEN_OPTIONS = {
   headerTitleAlign: 'center' as const,
-  headerTitleStyle: { fontSize: 18, fontWeight: '600' as const, color: '#0f172a' },
+  headerTitleStyle: { fontSize: 18, ...appFont('600'), color: '#0f172a' },
   contentStyle: WEB_COLUMN,
 };
 
@@ -68,7 +72,7 @@ const withRouteSeo = ({ children }: { children: ReactNode }) => (
 
 const RootLayout = () => {
   const [fontsLoaded, fontError] = useFonts(FONTS);
-  // Carry on with system fonts if Inter fails to load. On web, Inter comes from @font-face
+  // Carry on with system fonts if the app font fails to load. On web, it comes from @font-face
   // (theme/setup.web.ts), so render straight away: the static HTML is the full page and the
   // first client render must match it for hydration.
   const ready = Platform.OS === 'web' || fontsLoaded || fontError !== null;
