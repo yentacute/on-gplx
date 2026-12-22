@@ -1,5 +1,5 @@
 import { Icon } from './Icon';
-import { getExamReveal, getExamScores, setExamReveal, useStored, type ExamReveal } from '../lib/progress';
+import { getExamDrafts, getExamReveal, getExamScores, setExamReveal, useStored, type ExamReveal } from '../lib/progress';
 
 type HeroProps = { classId: string; examIds: number[]; examHref: string };
 
@@ -49,10 +49,12 @@ export function ExamRevealToggle() {
   );
 }
 
-/** "Chưa làm" / "Đạt 28/30" / "Trượt 20/30" under each exam in the grid. */
+/** "Đang làm 5 câu" / "Chưa làm" / "Đạt 28/30" / "Trượt 20/30" under each exam in the grid. */
 export function ExamCellStatus({ examKey }: { examKey: string }) {
   const scores = useStored(getExamScores, {});
+  const draft = useStored(getExamDrafts, {})[examKey];
   const s = scores[examKey];
+  if (draft) return <small className="text-amber-600">Đang làm {Object.keys(draft.picked).length} câu</small>;
   if (!s) return <small>Chưa làm</small>;
   return (
     <small className={s.passed ? 'text-emerald-600' : 'text-red-600'}>
