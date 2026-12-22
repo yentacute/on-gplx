@@ -240,7 +240,7 @@ const Hero = () => {
         </View>
       </View>
       {/* Tapping the card resumes practice at the first question not yet answered. */}
-      <Link href={{ pathname: '/quiz', params: { mode: 'practice', resume: '1' } }} asChild>
+      <Link href={{ pathname: '/quiz', params: { mode: 'practice' } }} asChild>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Tiến độ học tập, ôn tiếp câu hỏi"
@@ -421,7 +421,7 @@ const HomeScreen = () => {
   const wrongCount = useSettings((s) => s.wrongIds.length);
 
   const shortcuts: Shortcut[] = [
-    { href: { pathname: '/quiz', params: { mode: 'practice', resume: '1' } }, title: 'Ôn lý thuyết', subtitle: `${questions?.length ?? 600} câu hỏi`, icon: 'book-outline', color: '#2563eb' },
+    { href: { pathname: '/quiz', params: { mode: 'practice' } }, title: 'Ôn lý thuyết', subtitle: `${questions?.length ?? 600} câu hỏi`, icon: 'book-outline', color: '#2563eb' },
     { href: '/exam', title: 'Thi thử', subtitle: 'Mô phỏng đề thi', icon: 'clipboard-outline', color: '#2563eb' },
     { href: { pathname: '/quiz', params: { mode: 'critical' } }, title: 'Điểm liệt', subtitle: `${questions?.filter((q) => q.isCritical).length ?? 60} câu`, icon: 'warning-outline', color: '#dc2626' },
     { href: '/signs', title: 'Biển báo', subtitle: 'Tra cứu nhanh', icon: 'trail-sign-outline', color: '#d97706' },
