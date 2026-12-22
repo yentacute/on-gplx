@@ -16,6 +16,8 @@ type SettingsData = {
   examDrafts: Record<string, ExamDraft>;
   /** Every question answered at least once, for the study progress on the home screen. */
   answeredIds: number[];
+  /** Last option picked per question id, so practice reopens with earlier answers in place. */
+  pickedAnswers: Record<number, number>;
   /** Memory-tip lessons opened at least once, keyed by tipKey(). */
   readTips: string[];
 };
@@ -28,7 +30,8 @@ type SettingsActions = {
   saveExamDraft: (examKey: string, draft: ExamDraft) => void;
   clearExamDraft: (examKey: string) => void;
   addWrong: (ids: number[]) => void;
-  markAnswered: (ids: number[]) => void;
+  /** Saves the option picked for each question id and counts those questions as answered. */
+  savePicks: (picks: Record<number, number>) => void;
   /** Forgets that these questions were answered, e.g. when practice restarts from the beginning. */
   unmarkAnswered: (ids: number[]) => void;
   markTipRead: (key: string) => void;
@@ -44,6 +47,7 @@ const DEFAULTS: SettingsData = {
   examScores: {},
   examDrafts: {},
   answeredIds: [],
+  pickedAnswers: {},
   readTips: [],
 };
 
@@ -73,16 +77,20 @@ export const useSettings = create<SettingsData & SettingsActions>()(
           return { examDrafts: rest };
         }),
       addWrong: (ids) => set((state) => ({ wrongIds: Array.from(new Set([...state.wrongIds, ...ids])) })),
-      markAnswered: (ids) =>
-        set((state) => {
-          const known = new Set(state.answeredIds);
-          const added = ids.filter((id) => !known.has(id));
-          return added.length > 0 ? { answeredIds: [...state.answeredIds, ...added] } : {};
-        }),
+      savePicks: (picks) =>
+        set((state) => ({
+          answeredIds: Array.from(new Set([...state.answeredIds, ...Object.keys(picks).map(Number)])),
+          pickedAnswers: { ...state.pickedAnswers, ...picks },
+        })),
       unmarkAnswered: (ids) =>
         set((state) => {
           const drop = new Set(ids);
-          return { answeredIds: state.answeredIds.filter((id) => !drop.has(id)) };
+          return {
+            answeredIds: state.answeredIds.filter((id) => !drop.has(id)),
+            pickedAnswers: Object.fromEntries(
+              Object.entries(state.pickedAnswers).filter(([id]) => !drop.has(Number(id))),
+            ),
+          };
         }),
       markTipRead: (key) => set((state) => (state.readTips.includes(key) ? {} : { readTips: [...state.readTips, key] })),
       removeWrong: (ids) => set((state) => ({ wrongIds: state.wrongIds.filter((id) => !ids.includes(id)) })),

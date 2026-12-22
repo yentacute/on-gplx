@@ -30,8 +30,6 @@ type Params = {
   ids?: string;
   /** Category name to practice. */
   category?: string;
-  /** "1": open at the first question not yet answered (practice mode). */
-  resume?: string;
 };
 
 type Picked = Record<number, number>;
@@ -71,13 +69,16 @@ const WrongAnswers = ({ questions, picked }: { questions: Question[]; picked: Pi
 
 const QuizScreen = () => {
   const router = useRouter();
-  const { mode = 'practice', examId, ids, category, resume } = useLocalSearchParams<Params>();
+  const { mode = 'practice', examId, ids, category } = useLocalSearchParams<Params>();
   const { data: allQuestions, isLoading } = useQuestions();
-  const { licenseClass, wrongIds, addWrong, removeWrong, markAnswered, unmarkAnswered, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
+  const { licenseClass, wrongIds, addWrong, removeWrong, savePicks, unmarkAnswered, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
     useSettings();
   const hydrated = useSettingsHydrated();
 
   const isExam = mode === 'exam';
+  // Whole-bank, chapter and điểm liệt practice continue where the learner left off. "Câu làm sai" and
+  // hand-picked lists (review after an exam, tips) are for answering again, so they start blank.
+  const continues = !isExam && mode !== 'wrong' && !ids;
   const fixedExamId = isExam && examId ? Number(examId) : undefined;
   // Fixed and random exams both follow the chosen class's question count, time and pass mark.
   const rules = examRulesFor(licenseClass);
@@ -120,15 +121,23 @@ const QuizScreen = () => {
   const [allowLeave, setAllowLeave] = useState(false);
   const pendingLeave = useRef<(() => void) | null>(null);
 
-  // "Tiến độ học tập" on the home screen opens practice at the first question not yet answered.
+  // Put earlier answers back and open at the first question not yet answered.
   const resumed = useRef(false);
   useEffect(() => {
-    if (resume !== '1' || isExam || resumed.current || questions.length === 0) return;
+    if (!continues || resumed.current || questions.length === 0) return;
     resumed.current = true;
-    const answered = new Set(useSettings.getState().answeredIds);
+    const { answeredIds, pickedAnswers } = useSettings.getState();
+    const prior: Picked = {};
+    for (const q of questions) {
+      const choice = pickedAnswers[q.id];
+      if (choice !== undefined) prior[q.id] = choice;
+    }
+    setPicked(prior);
+    // Older app versions saved only answeredIds, so the position comes from there, not from the picks.
+    const answered = new Set(answeredIds);
     const firstOpen = questions.findIndex((q) => !answered.has(q.id));
     if (firstOpen > 0) setIndex(firstOpen);
-  }, [resume, isExam, questions]);
+  }, [continues, questions]);
 
   // Resume a saved draft of a fixed exam once settings are loaded.
   useEffect(() => {
@@ -146,7 +155,7 @@ const QuizScreen = () => {
   // Only answered questions count, so skipped ones don't land in "Câu đã sai".
   const recordAnswers = () => {
     const answered = questions.filter((q) => picked[q.id] !== undefined);
-    markAnswered(answered.map((q) => q.id));
+    savePicks(picked);
     addWrong(answered.filter((q) => picked[q.id] !== q.answer).map((q) => q.id));
     removeWrong(answered.filter((q) => picked[q.id] === q.answer).map((q) => q.id));
   };
@@ -166,6 +175,14 @@ const QuizScreen = () => {
   };
 
   const examRunning = isExam && !finished && questions.length > 0;
+
+  // Save a fixed exam as it goes, so closing the app midway doesn't lose it.
+  useEffect(() => {
+    if (!examRunning || examKey === undefined || Object.keys(picked).length === 0) return;
+    saveExamDraft(examKey, { picked, index, remainingSec: timeLeft });
+    // The clock ticks every second; saving on each answer or question change is enough.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [examRunning, examKey, picked, index]);
 
   // Swipe left/right to move between questions: the page follows the finger on the UI thread,
   // then slides out and the next question slides in from the other side.
@@ -306,7 +323,7 @@ const QuizScreen = () => {
     setPicked((p) => ({ ...p, [question.id]: pendingChoice }));
     // Save right away: learners often leave practice without reaching "Nộp bài".
     if (!isExam) {
-      markAnswered([question.id]);
+      savePicks({ [question.id]: pendingChoice });
       (pendingChoice === question.answer ? removeWrong : addWrong)([question.id]);
     }
   };
@@ -314,7 +331,8 @@ const QuizScreen = () => {
   // Practice only: clear this set's answers and start again from question 1.
   // "Câu làm sai" history stays, so the wrong-answer list isn't wiped by a restart.
   const restart = () => {
-    unmarkAnswered(questions.map((q) => q.id));
+    // Lists that always start blank don't own the saved progress, so they leave it alone.
+    if (continues) unmarkAnswered(questions.map((q) => q.id));
     setPicked({});
     setPending({});
     setHintOpen({});
@@ -322,8 +340,10 @@ const QuizScreen = () => {
     translateX.value = 0;
   };
   const askRestart = () => {
-    if (answeredCount === 0) return restart();
-    Modal.alert('Làm lại từ đầu?', `Xóa ${answeredCount} câu đã trả lời trong phần này và quay về câu 1.`, [
+    const saved = new Set(continues ? useSettings.getState().answeredIds : []);
+    const clearCount = questions.filter((q) => picked[q.id] !== undefined || saved.has(q.id)).length;
+    if (clearCount === 0) return restart();
+    Modal.alert('Làm lại từ đầu?', `Xóa ${clearCount} câu đã trả lời trong phần này và quay về câu 1.`, [
       { text: 'Hủy', style: 'cancel' },
       { text: 'Làm lại', onPress: restart },
     ]);
