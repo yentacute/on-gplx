@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import {
   addStudySeconds,
+  clearExamDraft,
   getAnswers,
+  getExamDrafts,
   getExamReveal,
   getLicenseClass,
   getSaved,
@@ -12,6 +14,7 @@ import {
   recordExamAttempt,
   recordExamScore,
   resetAnswers,
+  saveExamDraft,
   toggleSaved,
   useStored,
   weakQuestionIds,
@@ -74,10 +77,13 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
   const [reviewing, setReviewing] = useState(false);
   const [gridOpen, setGridOpen] = useState(false);
   const [remaining, setRemaining] = useState(exam?.durationSec ?? 0);
+  const [resumedExam, setResumedExam] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
 
   const isExam = Boolean(exam);
+  // Random exams draw new questions each time, so only fixed ones can be continued.
+  const draftKey = randomFor ? undefined : exam?.key;
   const reveal = !isExam || reviewing;
   // Exam setting from the class page: show right/wrong after each answer instead of only at the end.
   const revealMode = useStored(getExamReveal, 'submit');
@@ -105,8 +111,38 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
         const firstOpen = list.findIndex((q) => prior[q.id] === undefined);
         setIndex(firstOpen === -1 ? 0 : firstOpen);
       }
+      const draft = draftKey ? getExamDrafts()[draftKey] : undefined;
+      if (draft) {
+        setPicked(draft.picked);
+        setIndex(Math.min(draft.index, list.length - 1));
+        setRemaining(draft.remaining);
+        setResumedExam(true);
+      }
     });
   }, []);
+
+  // Save an exam after each answer or question change, and when the page is closed or reloaded.
+  const saveDraft = () => {
+    if (!draftKey || !questions || submitted || Object.keys(picked).length === 0) return;
+    saveExamDraft(draftKey, { picked, index, remaining });
+  };
+  const saveDraftRef = useRef(saveDraft);
+  saveDraftRef.current = saveDraft;
+  useEffect(() => saveDraftRef.current(), [questions, picked, index]);
+  useEffect(() => {
+    const onHide = () => saveDraftRef.current();
+    window.addEventListener('pagehide', onHide);
+    return () => window.removeEventListener('pagehide', onHide);
+  }, []);
+
+  const restartExam = () => {
+    if (!exam || !draftKey) return;
+    clearExamDraft(draftKey);
+    setPicked({});
+    setIndex(0);
+    setRemaining(exam.durationSec);
+    setResumedExam(false);
+  };
 
   const submit = useCallback(() => {
     if (!questions || !exam) return;
@@ -132,10 +168,11 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
       passed: !criticalFailed && correct >= exam.passCount,
       at: Date.now(),
     });
+    if (draftKey) clearExamDraft(draftKey);
     setSubmitted(true);
     setConfirmSubmit(false);
     window.scrollTo({ top: 0 });
-  }, [questions, picked, exam, remaining, title]);
+  }, [questions, picked, exam, remaining, title, draftKey]);
 
   // Exam countdown; submits by itself when time runs out.
   const submitRef = useRef(submit);
@@ -387,6 +424,15 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
       <div className="mt-3 h-1 overflow-hidden rounded-full bg-line/70">
         <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${progress}%` }} />
       </div>
+
+      {resumedExam && !submitted && (
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-brand-soft px-4 py-2.5 text-sm text-blue-700" role="status">
+          <span>Đang làm tiếp bài dở lần trước.</span>
+          <button type="button" className="shrink-0 font-semibold underline" onClick={restartExam}>
+            Làm lại đề
+          </button>
+        </div>
+      )}
 
       <div className="mt-3 grid grid-cols-1 gap-4 sm:mt-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* Question */}

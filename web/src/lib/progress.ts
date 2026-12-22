@@ -6,6 +6,7 @@ const KEYS = {
   licenseClass: 'gplx.class',
   answers: 'gplx.answers',
   exams: 'gplx.exams',
+  examDrafts: 'gplx.examDrafts',
   saved: 'gplx.saved',
   time: 'gplx.time',
   history: 'gplx.history',
@@ -80,6 +81,15 @@ export const resetAnswers = (ids?: number[]) => {
 export type ExamScore = { correct: number; total: number; passed: boolean; at: number };
 export const getExamScores = () => read<Record<string, ExamScore>>(KEYS.exams, {});
 export const recordExamScore = (key: string, score: ExamScore) => write(KEYS.exams, { ...getExamScores(), [key]: score });
+
+/** Unfinished fixed exams per exam key, so a reload or a closed tab doesn't lose them. */
+export type ExamDraft = { picked: Record<number, number>; index: number; remaining: number };
+export const getExamDrafts = () => read<Record<string, ExamDraft>>(KEYS.examDrafts, {});
+export const saveExamDraft = (key: string, draft: ExamDraft) => write(KEYS.examDrafts, { ...getExamDrafts(), [key]: draft });
+export const clearExamDraft = (key: string) => {
+  const { [key]: _removed, ...rest } = getExamDrafts();
+  write(KEYS.examDrafts, rest);
+};
 
 /** Bookmarked question ids, newest first. */
 export const getSaved = () => read<number[]>(KEYS.saved, []);
