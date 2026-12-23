@@ -452,7 +452,7 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
               </button>
             </div>
           )}
-          <h2 className="text-[16px] font-medium leading-relaxed sm:text-lg">
+          <h2 className="text-[15px] font-medium leading-relaxed sm:text-base">
             <span className="mr-1.5 inline-block -translate-y-px rounded-md bg-brand px-2 py-0.5 align-middle text-xs font-bold text-white">Câu {index + 1}</span>
             {q.critical && (
               <span className="mr-1.5 inline-block -translate-y-px rounded-md bg-red-500/15 px-2 py-0.5 align-middle text-xs font-semibold text-red-600">Điểm liệt</span>
