@@ -494,7 +494,7 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
                     onClick={() => choose(i)}
                     disabled={locked && !isPicked && !(showNow && isAnswer)}
                     aria-pressed={isPicked}
-                    className={`flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left text-sm font-medium leading-relaxed shadow-sm shadow-slate-900/[0.03] transition disabled:opacity-60 sm:text-[15px] ${tone} ${locked ? 'cursor-default' : ''}`}
+                    className={`flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left text-sm font-normal leading-relaxed shadow-sm shadow-slate-900/[0.03] transition disabled:opacity-60 sm:text-[15px] ${tone} ${locked ? 'cursor-default' : ''}`}
                   >
                     <span className={`grid size-6 shrink-0 place-items-center rounded-md text-xs font-bold ${badge}`}>{i + 1}</span>
                     <span>{option}</span>
