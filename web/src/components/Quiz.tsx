@@ -463,7 +463,7 @@ export default function Quiz({ title, subtitle, backHref, ids, source, exam, mor
             <img
               src={q.image}
               alt={`Hình minh họa câu ${q.id}`}
-              className="mt-3 max-h-72 w-auto max-w-full rounded-2xl border border-line bg-white object-contain"
+              className="mx-auto mt-3 block max-h-72 w-auto max-w-full rounded-2xl border border-line bg-white object-contain"
             />
           )}
 
