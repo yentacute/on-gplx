@@ -14,9 +14,11 @@ import { FailEncouragement } from '@/components/FailEncouragement';
 import { HintBox } from '@/components/HintBox';
 import { LoadingView } from '@/components/LoadingView';
 import { PassCelebration } from '@/components/PassCelebration';
+import { PracticeComplete } from '@/components/PracticeComplete';
 import { QuestionCard } from '@/components/QuestionCard';
 import { QuizProgress } from '@/components/QuizProgress';
 import { ResultSummary } from '@/components/ResultSummary';
+import { TOPIC_META } from '@/data/topics';
 import { examRulesFor, fixedExamKey, fixedExamsFor, formatTime, gradeExam, makeClassExam } from '@/lib/exam';
 import { routeMetadata } from '@/seo/pages';
 import { useSettings, useSettingsHydrated } from '@/store/settings';
@@ -71,7 +73,7 @@ const QuizScreen = () => {
   const router = useRouter();
   const { mode = 'practice', examId, ids, category } = useLocalSearchParams<Params>();
   const { data: allQuestions, isLoading } = useQuestions();
-  const { licenseClass, wrongIds, addWrong, removeWrong, savePicks, unmarkAnswered, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
+  const { licenseClass, wrongIds, answeredIds, addWrong, removeWrong, savePicks, unmarkAnswered, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
     useSettings();
   const hydrated = useSettingsHydrated();
 
@@ -112,6 +114,8 @@ const QuizScreen = () => {
   const [pending, setPending] = useState<Picked>({});
   const [hintOpen, setHintOpen] = useState<Record<number, boolean>>({});
   const [finished, setFinished] = useState(false);
+  // Practice only: the question whose answer completed the set, so it can offer "Hoàn thành" right there.
+  const [completedAtId, setCompletedAtId] = useState<number>();
   const [showPass, setShowPass] = useState(false);
   const [showFail, setShowFail] = useState(false);
   const [timeLeft, setTimeLeft] = useState(rules.durationSec);
@@ -126,7 +130,7 @@ const QuizScreen = () => {
   useEffect(() => {
     if (!continues || resumed.current || questions.length === 0) return;
     resumed.current = true;
-    const { answeredIds, pickedAnswers } = useSettings.getState();
+    const { answeredIds: savedIds, pickedAnswers } = useSettings.getState();
     const prior: Picked = {};
     for (const q of questions) {
       const choice = pickedAnswers[q.id];
@@ -134,7 +138,7 @@ const QuizScreen = () => {
     }
     setPicked(prior);
     // Older app versions saved only answeredIds, so the position comes from there, not from the picks.
-    const answered = new Set(answeredIds);
+    const answered = new Set(savedIds);
     const firstOpen = questions.findIndex((q) => !answered.has(q.id));
     if (firstOpen > 0) setIndex(firstOpen);
   }, [continues, questions]);
@@ -161,14 +165,14 @@ const QuizScreen = () => {
   };
 
   const submit = (reason: 'submit' | 'timeout' = 'submit') => {
-    if (isExam) recordAnswers();
+    recordAnswers();
     const result = gradeExam(questions, picked, passCount);
     if (examKey !== undefined) {
       saveExamScore(examKey, { correct: result.correct, total: result.total, passed: result.passed });
       clearExamDraft(examKey);
     }
-    if (isExam && result.passed) setShowPass(true);
-    if (isExam && !result.passed) setShowFail(true);
+    if (result.passed) setShowPass(true);
+    else setShowFail(true);
     setTimedOut(reason === 'timeout');
     setDialog(null);
     setFinished(true);
@@ -268,6 +272,26 @@ const QuizScreen = () => {
     return <Text className="mt-10 text-center text-slate-600">Chưa có câu hỏi nào trong mục này.</Text>;
   }
 
+  if (finished && !isExam) {
+    const topic = TOPIC_META.find((t) => t.id === category);
+    const subject =
+      mode === 'wrong'
+        ? 'các câu làm sai'
+        : mode === 'critical'
+          ? `${questions.length} câu điểm liệt`
+          : ids
+            ? `${questions.length} câu hỏi trong phần này`
+            : topic
+              ? `câu hỏi theo chủ đề “${topic.title}”`
+              : `toàn bộ ${questions.length} câu hỏi`;
+    return (
+      <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="p-3">
+        <Stack.Screen options={{ headerRight: () => null }} />
+        <PracticeComplete subject={subject} onBack={() => router.back()} />
+      </ScrollView>
+    );
+  }
+
   if (finished) {
     const result = gradeExam(questions, picked, passCount);
     const wrongQuestionIds = questions.filter((q) => picked[q.id] !== q.answer).map((q) => q.id);
@@ -281,15 +305,12 @@ const QuizScreen = () => {
         <ResultSummary
           result={result}
           answered={Object.keys(picked).length}
-          isExam={isExam}
-          timeText={
-            isExam ? (timedOut ? 'Hết giờ' : `Làm trong ${formatTime(rules.durationSec - timeLeft)}`) : undefined
-          }
+          timeText={timedOut ? 'Hết giờ' : `Làm trong ${formatTime(rules.durationSec - timeLeft)}`}
           timedOut={timedOut}
           onBack={() => router.back()}
-          onReview={isExam && wrongQuestionIds.length > 0 ? reviewWrong : undefined}
+          onReview={wrongQuestionIds.length > 0 ? reviewWrong : undefined}
         />
-        {isExam ? <WrongAnswers questions={questions} picked={picked} /> : null}
+        <WrongAnswers questions={questions} picked={picked} />
         <PassCelebration
           visible={showPass}
           correct={result.correct}
@@ -318,12 +339,30 @@ const QuizScreen = () => {
   const answeredCount = Object.keys(picked).length;
   const pendingChoice = answered ? undefined : pending[question.id];
 
+  // Practice is complete once every question is answered, counting answers saved in earlier sessions.
+  const savedIds = new Set(continues ? answeredIds : []);
+  const firstOpenIndex = questions.findIndex((q) => picked[q.id] === undefined && !savedIds.has(q.id));
+  const practiceDone = !isExam && firstOpenIndex === -1;
+  const canComplete = practiceDone && (isLast || completedAtId === question.id);
+
+  const nextButton: { label: string; icon: 'checkmark-done' | 'chevron-forward' | 'arrow-undo'; onPress: () => void } =
+    isExam && isLast
+      ? { label: 'Nộp bài', icon: 'checkmark-done', onPress: () => submit() }
+      : canComplete
+        ? { label: 'Hoàn thành', icon: 'checkmark-done', onPress: () => setFinished(true) }
+        : isLast
+          ? { label: 'Câu chưa làm', icon: 'arrow-undo', onPress: () => setIndex(firstOpenIndex) }
+          : { label: 'Câu sau', icon: 'chevron-forward', onPress: () => goTo(1) };
+
   const confirmChoice = () => {
     if (pendingChoice === undefined) return;
     setPicked((p) => ({ ...p, [question.id]: pendingChoice }));
-    // Save right away: learners often leave practice without reaching "Nộp bài".
+    // Save right away: learners often leave practice without reaching the last question.
     if (!isExam) {
       savePicks({ [question.id]: pendingChoice });
+      if (questions.every((q) => q.id === question.id || picked[q.id] !== undefined || savedIds.has(q.id))) {
+        setCompletedAtId(question.id);
+      }
       (pendingChoice === question.answer ? removeWrong : addWrong)([question.id]);
     }
   };
@@ -336,6 +375,7 @@ const QuizScreen = () => {
     setPicked({});
     setPending({});
     setHintOpen({});
+    setCompletedAtId(undefined);
     setIndex(0);
     translateX.value = 0;
   };
@@ -406,7 +446,7 @@ const QuizScreen = () => {
             selected={picked[question.id] ?? pendingChoice}
             showAnswer={showAnswer}
             onConfirm={pendingChoice !== undefined ? confirmChoice : undefined}
-            onNext={isLast ? undefined : () => goTo(1)}
+            onNext={isLast || canComplete ? undefined : () => goTo(1)}
             onSelect={(choice) => {
               if (swipingRef.current) return;
               // Revealing modes wait for "Xác nhận"; a hidden-answer exam can keep changing its pick.
@@ -458,9 +498,11 @@ const QuizScreen = () => {
             />
             <AppButton
               flex
-              label={isLast ? 'Nộp bài' : 'Câu sau'}
-              icon={isLast ? 'checkmark-done' : 'chevron-forward'}
-              onPress={() => (isLast ? submit() : goTo(1))}
+              label={nextButton.label}
+              icon={nextButton.icon}
+              // Skipped to the last question without answering it: nowhere else to go yet.
+              disabled={!isExam && isLast && firstOpenIndex === index}
+              onPress={nextButton.onPress}
             />
           </View>
           <Text className="text-center text-xs text-slate-400">Vuốt sang trái hoặc phải để chuyển câu</Text>

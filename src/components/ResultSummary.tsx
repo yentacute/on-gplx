@@ -27,23 +27,21 @@ const Chip = ({ icon, text, color }: { icon: IconName; text: string; color: stri
 type Props = {
   result: ExamResult;
   answered: number;
-  isExam: boolean;
   timeText?: string;
   timedOut?: boolean;
   onBack: () => void;
   onReview?: () => void;
 };
 
-const headerFor = (isExam: boolean, passed: boolean): { title: string; subtitle: string; icon: IconName; color: string } => {
-  if (!isExam) return { title: 'Hoàn thành', subtitle: 'Bạn đã làm hết các câu', icon: 'ribbon', color: '#2563eb' };
+const headerFor = (passed: boolean): { title: string; subtitle: string; icon: IconName; color: string } => {
   if (passed) {
     return { title: 'ĐẠT', subtitle: 'Chúc mừng, bạn đã vượt qua đề thi', icon: 'checkmark-circle', color: '#16a34a' };
   }
   return { title: 'TRƯỢT', subtitle: 'Ôn thêm rồi thử lại nhé', icon: 'close-circle', color: '#dc2626' };
 };
 
-export const ResultSummary = ({ result, answered, isExam, timeText, timedOut, onBack, onReview }: Props) => {
-  const header = headerFor(isExam, result.passed);
+export const ResultSummary = ({ result, answered, timeText, timedOut, onBack, onReview }: Props) => {
+  const header = headerFor(result.passed);
   const wrong = answered - result.correct;
   const skipped = result.total - answered;
   const percent = Math.round((result.correct / result.total) * 100);
@@ -78,24 +76,20 @@ export const ResultSummary = ({ result, answered, isExam, timeText, timedOut, on
               className="h-2.5 rounded-full"
               style={{ width: `${Math.max(percent, 1)}%`, backgroundColor: header.color }}
             />
-            {isExam ? (
-              <View
-                style={{
-                  position: 'absolute',
-                  left: `${passMarkPercent}%`,
-                  top: 0,
-                  bottom: 0,
-                  width: 2,
-                  backgroundColor: '#334155',
-                }}
-              />
-            ) : null}
+            <View
+              style={{
+                position: 'absolute',
+                left: `${passMarkPercent}%`,
+                top: 0,
+                bottom: 0,
+                width: 2,
+                backgroundColor: '#334155',
+              }}
+            />
           </View>
-          {isExam ? (
-            <Text className="text-xs text-slate-400">
-              Vạch đậm: mức đạt {result.passCount}/{result.total} câu
-            </Text>
-          ) : null}
+          <Text className="text-xs text-slate-400">
+            Vạch đậm: mức đạt {result.passCount}/{result.total} câu
+          </Text>
         </View>
 
         <View className="flex-row gap-2">
@@ -104,21 +98,19 @@ export const ResultSummary = ({ result, answered, isExam, timeText, timedOut, on
           <Stat value={skipped} label="Bỏ trống" color="#64748b" />
         </View>
 
-        {isExam ? (
-          <View className="flex-row flex-wrap justify-center gap-2">
-            {result.criticalFailed ? <Chip icon="alert-circle" text="Sai câu điểm liệt" color="#dc2626" /> : null}
-            {result.passed || result.criticalFailed ? null : (
-              <Chip icon="trending-down" text={`Thiếu ${result.passCount - result.correct} câu để đạt`} color="#ea580c" />
-            )}
-            {timeText ? (
-              <Chip
-                icon={timedOut ? 'alarm' : 'time-outline'}
-                text={timeText}
-                color={timedOut ? '#dc2626' : '#2563eb'}
-              />
-            ) : null}
-          </View>
-        ) : null}
+        <View className="flex-row flex-wrap justify-center gap-2">
+          {result.criticalFailed ? <Chip icon="alert-circle" text="Sai câu điểm liệt" color="#dc2626" /> : null}
+          {result.passed || result.criticalFailed ? null : (
+            <Chip icon="trending-down" text={`Thiếu ${result.passCount - result.correct} câu để đạt`} color="#ea580c" />
+          )}
+          {timeText ? (
+            <Chip
+              icon={timedOut ? 'alarm' : 'time-outline'}
+              text={timeText}
+              color={timedOut ? '#dc2626' : '#2563eb'}
+            />
+          ) : null}
+        </View>
 
         <View className="gap-2">
           {onReview ? (
