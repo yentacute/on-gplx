@@ -94,6 +94,15 @@ export type ExamScore = { correct: number; total: number; passed: boolean };
 
 export type ExamDraft = { picked: Record<number, number>; index: number; remainingSec: number };
 
+/**
+ * Answers saved for one practice section: question id to the picked option. `null` marks a question
+ * answered in an old app version, which didn't save the pick.
+ */
+export type SectionAnswers = Record<number, number | null>;
+
+/** A practice section with its own progress. Sections never share answers. */
+export type PracticeSection = 'all' | 'critical' | `chapter:${string}`;
+
 export type ExamReveal = 'instant' | 'end';
 
 export type QuizMode = 'practice' | 'critical' | 'wrong' | 'exam';

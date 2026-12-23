@@ -217,10 +217,10 @@ const HomeHeader = () => {
 /** Banner with the car picture, overlapped by the study-progress card. */
 const Hero = () => {
   const { data: questions } = useQuestions();
-  const answeredIds = useSettings((s) => s.answeredIds);
+  // The card opens the 600-question section, so it counts that section only.
+  const answers = useSettings((s) => s.practiceAnswers.all);
   const total = questions?.length ?? 0;
-  const answered = new Set(answeredIds);
-  const done = questions?.filter((q) => answered.has(q.id)).length ?? 0;
+  const done = questions?.filter((q) => answers?.[q.id] !== undefined).length ?? 0;
   const ratio = total ? done / total : 0;
   return (
     <View className="px-4">
