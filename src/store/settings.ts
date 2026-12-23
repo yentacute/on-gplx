@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { classHasQuestions } from '@/data';
-import type { ExamDraft, ExamReveal, ExamScore, ExamVersion, LicenseClassId } from '@/types';
+import type { ExamDraft, ExamReveal, ExamScore, ExamVersion, LicenseClassId, PracticeSection, SectionAnswers } from '@/types';
 
 type SettingsData = {
   licenseClass: LicenseClassId;
@@ -14,10 +14,8 @@ type SettingsData = {
   examScores: Record<string, ExamScore>;
   /** Unfinished exams the user saved to continue later. */
   examDrafts: Record<string, ExamDraft>;
-  /** Every question answered at least once, for the study progress on the home screen. */
-  answeredIds: number[];
-  /** Last option picked per question id, so practice reopens with earlier answers in place. */
-  pickedAnswers: Record<number, number>;
+  /** Answers per practice section, so each one reopens where the learner left it. */
+  practiceAnswers: Partial<Record<PracticeSection, SectionAnswers>>;
   /** Memory-tip lessons opened at least once, keyed by tipKey(). */
   readTips: string[];
 };
@@ -30,10 +28,9 @@ type SettingsActions = {
   saveExamDraft: (examKey: string, draft: ExamDraft) => void;
   clearExamDraft: (examKey: string) => void;
   addWrong: (ids: number[]) => void;
-  /** Saves the option picked for each question id and counts those questions as answered. */
-  savePicks: (picks: Record<number, number>) => void;
-  /** Forgets that these questions were answered, e.g. when practice restarts from the beginning. */
-  unmarkAnswered: (ids: number[]) => void;
+  savePracticeAnswer: (section: PracticeSection, questionId: number, choice: number) => void;
+  /** Forgets a section's answers to these questions, when it restarts from the beginning. */
+  clearPracticeAnswers: (section: PracticeSection, ids: number[]) => void;
   markTipRead: (key: string) => void;
   removeWrong: (ids: number[]) => void;
   reset: () => void;
@@ -46,10 +43,17 @@ const DEFAULTS: SettingsData = {
   examReveal: 'end',
   examScores: {},
   examDrafts: {},
-  answeredIds: [],
-  pickedAnswers: {},
+  practiceAnswers: {},
   readTips: [],
 };
+
+/** Before version 1 all sections shared one list of answered questions; it carries over to the 600-question section. */
+type SettingsV0 = Partial<SettingsData> & { answeredIds?: number[]; pickedAnswers?: Record<number, number> };
+
+const migrateV0 = ({ answeredIds = [], pickedAnswers = {}, ...rest }: SettingsV0): Partial<SettingsData> => ({
+  ...rest,
+  practiceAnswers: { all: { ...Object.fromEntries(answeredIds.map((id) => [id, null])), ...pickedAnswers } },
+});
 
 /** Keeps a new score only if it is better than the saved one (passing beats failing, then more correct). */
 const isBetterScore = (next: ExamScore, previous?: ExamScore) =>
@@ -77,20 +81,18 @@ export const useSettings = create<SettingsData & SettingsActions>()(
           return { examDrafts: rest };
         }),
       addWrong: (ids) => set((state) => ({ wrongIds: Array.from(new Set([...state.wrongIds, ...ids])) })),
-      savePicks: (picks) =>
+      savePracticeAnswer: (section, questionId, choice) =>
         set((state) => ({
-          answeredIds: Array.from(new Set([...state.answeredIds, ...Object.keys(picks).map(Number)])),
-          pickedAnswers: { ...state.pickedAnswers, ...picks },
+          practiceAnswers: {
+            ...state.practiceAnswers,
+            [section]: { ...state.practiceAnswers[section], [questionId]: choice },
+          },
         })),
-      unmarkAnswered: (ids) =>
+      clearPracticeAnswers: (section, ids) =>
         set((state) => {
           const drop = new Set(ids);
-          return {
-            answeredIds: state.answeredIds.filter((id) => !drop.has(id)),
-            pickedAnswers: Object.fromEntries(
-              Object.entries(state.pickedAnswers).filter(([id]) => !drop.has(Number(id))),
-            ),
-          };
+          const kept = Object.entries(state.practiceAnswers[section] ?? {}).filter(([id]) => !drop.has(Number(id)));
+          return { practiceAnswers: { ...state.practiceAnswers, [section]: Object.fromEntries(kept) } };
         }),
       markTipRead: (key) => set((state) => (state.readTips.includes(key) ? {} : { readTips: [...state.readTips, key] })),
       removeWrong: (ids) => set((state) => ({ wrongIds: state.wrongIds.filter((id) => !ids.includes(id)) })),
@@ -98,6 +100,8 @@ export const useSettings = create<SettingsData & SettingsActions>()(
     }),
     {
       name: 'gplx-settings',
+      version: 1,
+      migrate: (persisted, version) => (version === 0 ? migrateV0(persisted as SettingsV0) : persisted),
       storage: createJSONStorage(() => AsyncStorage),
       // A saved class with no bundled questions yet (motorbike classes) falls back to B.
       merge: (persisted, current) => {

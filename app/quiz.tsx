@@ -22,7 +22,7 @@ import { TOPIC_META } from '@/data/topics';
 import { examRulesFor, fixedExamKey, fixedExamsFor, formatTime, gradeExam, makeClassExam } from '@/lib/exam';
 import { routeMetadata } from '@/seo/pages';
 import { useSettings, useSettingsHydrated } from '@/store/settings';
-import type { Question, QuizMode } from '@/types';
+import type { PracticeSection, Question, QuizMode } from '@/types';
 
 type Params = {
   mode?: QuizMode;
@@ -73,14 +73,22 @@ const QuizScreen = () => {
   const router = useRouter();
   const { mode = 'practice', examId, ids, category } = useLocalSearchParams<Params>();
   const { data: allQuestions, isLoading } = useQuestions();
-  const { licenseClass, wrongIds, answeredIds, addWrong, removeWrong, savePicks, unmarkAnswered, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
+  const { licenseClass, wrongIds, practiceAnswers, addWrong, removeWrong, savePracticeAnswer, clearPracticeAnswers, saveExamScore, saveExamDraft, clearExamDraft, examReveal } =
     useSettings();
   const hydrated = useSettingsHydrated();
 
   const isExam = mode === 'exam';
-  // Whole-bank, chapter and điểm liệt practice continue where the learner left off. "Câu làm sai" and
-  // hand-picked lists (review after an exam, tips) are for answering again, so they start blank.
-  const continues = !isExam && mode !== 'wrong' && !ids;
+  // Whole-bank, chapter and điểm liệt practice each continue where the learner left that section.
+  // "Câu làm sai" and hand-picked lists (review after an exam, tips) are for answering again, so they
+  // have no section and start blank.
+  const section: PracticeSection | undefined =
+    isExam || mode === 'wrong' || ids
+      ? undefined
+      : mode === 'critical'
+        ? 'critical'
+        : category
+          ? `chapter:${category}`
+          : 'all';
   const fixedExamId = isExam && examId ? Number(examId) : undefined;
   // Fixed and random exams both follow the chosen class's question count, time and pass mark.
   const rules = examRulesFor(licenseClass);
@@ -128,20 +136,18 @@ const QuizScreen = () => {
   // Put earlier answers back and open at the first question not yet answered.
   const resumed = useRef(false);
   useEffect(() => {
-    if (!continues || resumed.current || questions.length === 0) return;
+    if (!section || resumed.current || questions.length === 0) return;
     resumed.current = true;
-    const { answeredIds: savedIds, pickedAnswers } = useSettings.getState();
+    const saved = useSettings.getState().practiceAnswers[section] ?? {};
     const prior: Picked = {};
     for (const q of questions) {
-      const choice = pickedAnswers[q.id];
-      if (choice !== undefined) prior[q.id] = choice;
+      const choice = saved[q.id];
+      if (choice !== undefined && choice !== null) prior[q.id] = choice;
     }
     setPicked(prior);
-    // Older app versions saved only answeredIds, so the position comes from there, not from the picks.
-    const answered = new Set(savedIds);
-    const firstOpen = questions.findIndex((q) => !answered.has(q.id));
+    const firstOpen = questions.findIndex((q) => saved[q.id] === undefined);
     if (firstOpen > 0) setIndex(firstOpen);
-  }, [continues, questions]);
+  }, [section, questions]);
 
   // Resume a saved draft of a fixed exam once settings are loaded.
   useEffect(() => {
@@ -159,7 +165,6 @@ const QuizScreen = () => {
   // Only answered questions count, so skipped ones don't land in "Câu đã sai".
   const recordAnswers = () => {
     const answered = questions.filter((q) => picked[q.id] !== undefined);
-    savePicks(picked);
     addWrong(answered.filter((q) => picked[q.id] !== q.answer).map((q) => q.id));
     removeWrong(answered.filter((q) => picked[q.id] === q.answer).map((q) => q.id));
   };
@@ -340,8 +345,9 @@ const QuizScreen = () => {
   const pendingChoice = answered ? undefined : pending[question.id];
 
   // Practice is complete once every question is answered, counting answers saved in earlier sessions.
-  const savedIds = new Set(continues ? answeredIds : []);
-  const firstOpenIndex = questions.findIndex((q) => picked[q.id] === undefined && !savedIds.has(q.id));
+  const saved = (section && practiceAnswers[section]) ?? {};
+  const isOpen = (q: Question) => picked[q.id] === undefined && saved[q.id] === undefined;
+  const firstOpenIndex = questions.findIndex(isOpen);
   const practiceDone = !isExam && firstOpenIndex === -1;
   const canComplete = practiceDone && (isLast || completedAtId === question.id);
 
@@ -359,8 +365,8 @@ const QuizScreen = () => {
     setPicked((p) => ({ ...p, [question.id]: pendingChoice }));
     // Save right away: learners often leave practice without reaching the last question.
     if (!isExam) {
-      savePicks({ [question.id]: pendingChoice });
-      if (questions.every((q) => q.id === question.id || picked[q.id] !== undefined || savedIds.has(q.id))) {
+      if (section) savePracticeAnswer(section, question.id, pendingChoice);
+      if (questions.every((q) => q.id === question.id || !isOpen(q))) {
         setCompletedAtId(question.id);
       }
       (pendingChoice === question.answer ? removeWrong : addWrong)([question.id]);
@@ -370,8 +376,7 @@ const QuizScreen = () => {
   // Practice only: clear this set's answers and start again from question 1.
   // "Câu làm sai" history stays, so the wrong-answer list isn't wiped by a restart.
   const restart = () => {
-    // Lists that always start blank don't own the saved progress, so they leave it alone.
-    if (continues) unmarkAnswered(questions.map((q) => q.id));
+    if (section) clearPracticeAnswers(section, questions.map((q) => q.id));
     setPicked({});
     setPending({});
     setHintOpen({});
@@ -380,8 +385,7 @@ const QuizScreen = () => {
     translateX.value = 0;
   };
   const askRestart = () => {
-    const saved = new Set(continues ? useSettings.getState().answeredIds : []);
-    const clearCount = questions.filter((q) => picked[q.id] !== undefined || saved.has(q.id)).length;
+    const clearCount = questions.filter((q) => !isOpen(q)).length;
     if (clearCount === 0) return restart();
     Modal.alert('Làm lại từ đầu?', `Xóa ${clearCount} câu đã trả lời trong phần này và quay về câu 1.`, [
       { text: 'Hủy', style: 'cancel' },
