@@ -45,13 +45,13 @@ const OPTION_STYLES: Record<OptionState, OptionStyle> = {
     box: 'border border-transparent px-2 py-2',
     badge: 'border-[1.5px] border-[#26282b]',
     badgeText: 'text-[#26282b]',
-    text: 'text-[#44484f]',
+    text: 'text-[#333333]',
   },
   picked: {
     box: 'border border-navy px-2 py-2',
     badge: 'border-[1.5px] border-navy bg-navy',
     badgeText: 'text-white',
-    text: 'text-[#44484f]',
+    text: 'text-[#333333]',
   },
   correct: {
     box: 'border border-green-800 bg-green-50 px-2 py-2',
