@@ -26,12 +26,9 @@ export const QuizProgress = ({ current, total, timeLeft }: Props) => {
           <Text className="text-[14px] text-slate-400">/ {total} câu</Text>
         </View>
         {timeLeft !== undefined ? (
-          <View
-            className="flex-row items-center gap-1 rounded-full px-2.5 py-0.5"
-            style={{ backgroundColor: `${timeColor}14` }}
-          >
-            <Ionicons name="time-outline" size={14} color={timeColor} />
-            <Text className="text-[14px] font-bold" style={{ color: timeColor, fontVariant: ['tabular-nums'] }}>
+          <View className="flex-row items-center gap-1">
+            <Ionicons name="time-outline" size={12} color={timeColor} />
+            <Text className="text-[12px] font-bold" style={{ color: timeColor, fontVariant: ['tabular-nums'] }}>
               {formatTime(timeLeft)}
             </Text>
           </View>
