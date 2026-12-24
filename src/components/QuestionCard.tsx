@@ -78,7 +78,7 @@ export const QuestionCard = (props: Props) => {
   const maxImageHeight = Math.min(300, Math.round(0.33 * screenHeight));
 
   return (
-    <View className="gap-3 rounded-2xl bg-white p-3.5">
+    <View className="gap-3 rounded-2xl bg-white px-2 py-3.5">
       {question.isCritical ? (
         <View className="-mb-1 flex-row items-center gap-1">
           <Ionicons name="star" size={14} color="#dc2626" />
@@ -139,8 +139,8 @@ export const QuestionCard = (props: Props) => {
           ) : null}
         </View>
       ) : null}
-      {/* -mx-3.5 runs the divider lines to the card's edges. */}
-      <View className="-mx-3.5 border-b border-[#c9ccd4]">
+      {/* -mx-2 runs the divider lines to the card's edges. */}
+      <View className="-mx-2 border-b border-[#c9ccd4]">
         {question.options.map((option, i) => {
           const state = optionState(i, props);
           const style = OPTION_STYLES[state];
