@@ -42,26 +42,26 @@ type OptionStyle = {
 // Answers are rows split by divider lines; only a picked or graded answer gets a box.
 const OPTION_STYLES: Record<OptionState, OptionStyle> = {
   idle: {
-    box: 'border border-transparent px-2 py-2',
+    box: 'border border-transparent py-2 pl-1 pr-2',
     badge: 'border-[1.5px] border-[#26282b]',
     badgeText: 'text-[#26282b]',
     text: 'text-[#44484f]',
   },
   picked: {
-    box: 'border border-navy px-2 py-2',
+    box: 'border border-navy py-2 pl-1 pr-2',
     badge: 'border-[1.5px] border-navy bg-navy',
     badgeText: 'text-white',
     text: 'text-[#44484f]',
   },
   correct: {
-    box: 'border border-green-800 bg-green-50 px-2 py-2',
+    box: 'border border-green-800 bg-green-50 py-2 pl-1 pr-2',
     badge: 'border-[1.5px] border-transparent bg-green-100',
     badgeText: 'text-green-800',
     text: 'text-green-800',
     icon: { name: 'checkmark-circle', color: CORRECT_GREEN },
   },
   wrong: {
-    box: 'border border-danger bg-red-50 px-2 py-2',
+    box: 'border border-danger bg-red-50 py-2 pl-1 pr-2',
     badge: 'border-[1.5px] border-transparent bg-red-100',
     badgeText: 'text-red-800',
     text: 'text-red-800',
@@ -149,7 +149,7 @@ export const QuestionCard = (props: Props) => {
               key={i}
               disabled={showAnswer}
               onPress={() => onSelect(i)}
-              className="border-t border-[#c9ccd4] px-2 py-2"
+              className="border-t border-[#c9ccd4] px-1 py-2"
             >
               <View className={`gap-3 rounded-xl ${style.box}`}>
                 <View className="flex-row items-center gap-3">
