@@ -488,8 +488,8 @@ const QuizScreen = () => {
         </ScrollView>
         </Animated.View>
         <View
-          className="gap-3 border-t border-slate-200 bg-white px-3 pt-4"
-          style={{ paddingBottom: insets.bottom + 14 }}
+          className="gap-1.5 border-t border-slate-200 bg-white px-3 pt-2"
+          style={{ paddingBottom: insets.bottom + 4 }}
         >
           <View className="flex-row gap-3">
             <AppButton
