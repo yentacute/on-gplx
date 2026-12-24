@@ -488,8 +488,8 @@ const QuizScreen = () => {
         </ScrollView>
         </Animated.View>
         <View
-          className="gap-1.5 border-t border-slate-200 bg-white px-3 pt-2"
-          style={{ paddingBottom: insets.bottom + 4 }}
+          className="border-t border-slate-200 bg-white px-3 pt-2"
+          style={{ paddingBottom: insets.bottom + 8 }}
         >
           <View className="flex-row gap-3">
             <AppButton
@@ -509,7 +509,6 @@ const QuizScreen = () => {
               onPress={nextButton.onPress}
             />
           </View>
-          <Text className="text-center text-xs text-slate-400">Vuốt sang trái hoặc phải để chuyển câu</Text>
         </View>
       </View>
     </GestureDetector>
