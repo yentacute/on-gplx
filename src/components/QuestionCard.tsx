@@ -78,7 +78,7 @@ export const QuestionCard = (props: Props) => {
   const maxImageHeight = Math.min(300, Math.round(0.33 * screenHeight));
 
   return (
-    <View className="gap-3 rounded-2xl bg-white px-2 py-3.5">
+    <View className="gap-3 rounded-2xl bg-white px-2 pb-3.5 pt-1.5">
       {question.isCritical ? (
         <View className="-mb-1 flex-row items-center gap-1">
           <Ionicons name="star" size={14} color="#dc2626" />
