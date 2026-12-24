@@ -40,9 +40,10 @@ type OptionStyle = {
 };
 
 // Answers are rows split by divider lines; only a picked or graded answer gets a box.
+// The box's border sits on the row's padding edge, in line with the question text and the idle badges.
 const OPTION_STYLES: Record<OptionState, OptionStyle> = {
   idle: {
-    box: 'border border-transparent px-2 py-2',
+    box: 'border-y border-transparent py-2',
     badge: 'border-[1.5px] border-[#26282b]',
     badgeText: 'text-[#26282b]',
     text: 'text-[#44484f]',
@@ -149,7 +150,7 @@ export const QuestionCard = (props: Props) => {
               key={i}
               disabled={showAnswer}
               onPress={() => onSelect(i)}
-              className="border-t border-[#c9ccd4] py-2"
+              className="border-t border-[#c9ccd4] px-2 py-2"
             >
               <View className={`gap-3 rounded-xl ${style.box}`}>
                 <View className="flex-row items-center gap-3">
